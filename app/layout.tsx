@@ -1,20 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Pinyon_Script } from "next/font/google";
+import { Alegreya, Herr_Von_Muellerhoff, Pinyon_Script } from "next/font/google";
 import { boda } from "@/config/boda";
 import "./globals.css";
 
-const serif = Cormorant_Garamond({
+/** Serif de los textos en mayúsculas (como en la plantilla de Canva). */
+const serif = Alegreya({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
+  weight: ["400", "500"],
   variable: "--f-serif",
   display: "swap",
 });
 
-const guion = Pinyon_Script({
+/** Caligrafía fina de los títulos y nombres. */
+const guion = Herr_Von_Muellerhoff({
   subsets: ["latin"],
   weight: "400",
   variable: "--f-guion",
+  display: "swap",
+});
+
+/** Caligrafía de la fecha. */
+const fecha = Pinyon_Script({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--f-fecha",
   display: "swap",
 });
 
@@ -42,14 +51,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#55574c",
+  themeColor: "#dcdbd3",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${serif.variable} ${guion.variable}`}>
+    <html lang="es" className={`${serif.variable} ${guion.variable} ${fecha.variable}`}>
       <body>{children}</body>
     </html>
   );

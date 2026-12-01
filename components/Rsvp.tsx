@@ -10,7 +10,6 @@ const NO = "No podré asistir, pero los llevo en mi corazón";
 export function Rsvp({ whatsapp, novio, novia, fechaLimite }: Props) {
   const [nombre, setNombre] = useState("");
   const [respuesta, setRespuesta] = useState<string>("");
-  const [mensaje, setMensaje] = useState("");
   const [error, setError] = useState("");
   const [enviado, setEnviado] = useState(false);
 
@@ -24,7 +23,6 @@ export function Rsvp({ whatsapp, novio, novia, fechaLimite }: Props) {
       `Hola ${novio} y ${novia} 💍`,
       `Soy ${nombre.trim()}.`,
       `¿Asistiré a la boda? ${respuesta}`,
-      mensaje.trim() ? `Mensaje: ${mensaje.trim()}` : "",
     ]
       .filter(Boolean)
       .join("\n");
@@ -38,9 +36,9 @@ export function Rsvp({ whatsapp, novio, novia, fechaLimite }: Props) {
   if (enviado) {
     return (
       <div className="rsvp__gracias">
-        <p className="guion guion--sm">¡Gracias!</p>
+        <p className="rsvp__gracias-titulo">¡Gracias, {nombre.trim().split(" ")[0]}!</p>
         <p>Tu respuesta se abrió en WhatsApp. Solo falta que presiones enviar.</p>
-        <button type="button" className="boton boton--claro" onClick={() => setEnviado(false)}>
+        <button type="button" className="pildora pildora--oscura" onClick={() => setEnviado(false)}>
           Volver al formulario
         </button>
       </div>
@@ -76,18 +74,6 @@ export function Rsvp({ whatsapp, novio, novia, fechaLimite }: Props) {
           </label>
         ))}
       </fieldset>
-
-      <label className="rsvp__label" htmlFor="rsvp-mensaje">
-        Un mensaje para los novios <span className="rsvp__opc">(opcional)</span>
-      </label>
-      <textarea
-        id="rsvp-mensaje"
-        className="rsvp__input rsvp__textarea"
-        value={mensaje}
-        onChange={(e) => setMensaje(e.target.value)}
-        maxLength={400}
-        rows={2}
-      />
 
       {error && (
         <p className="rsvp__error" role="alert">

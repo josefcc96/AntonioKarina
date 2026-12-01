@@ -10,13 +10,13 @@ export const boda = {
 
   /** Fecha y hora de la ceremonia (hora de Colombia, UTC-5). Se usa para la cuenta regresiva. */
   fechaISO: "2026-12-27T15:30:00-05:00",
-  fechaTexto: "Diciembre 27 · 2026",
-  lugar: "Mompox, Bolívar, Colombia",
+  fechaTexto: "Diciembre 27 2026",
+  lugar: "Mompox Bolívar, Colombia",
 
   ceremonia: {
     lugar: "Iglesia Inmaculada Concepción",
     direccion: "Mompox, Bolívar",
-    hora: "3:30 PM",
+    hora: "15:30",
     mapa: "https://www.google.com/maps/search/?api=1&query=Iglesia+Inmaculada+Concepci%C3%B3n+Mompox+Bol%C3%ADvar",
   },
 
@@ -32,7 +32,7 @@ export const boda = {
     detalle: ["Caballeros con camisa y pantalón", "Damas con vestido largo"],
     reservado: "Color blanco y vinotinto reservado para la novia",
     /** Paleta sugerida para los invitados. */
-    paleta: ["#c9a7d8", "#4a3424", "#4f6b2f", "#2f4a2c", "#1f2a24"],
+    paleta: ["#d8b6e4", "#efe6c4", "#3f6a2c", "#e1ebe6"],
     /** Enlace a un tablero de inspiración (Pinterest, etc.). Déjalo vacío para ocultar el botón. */
     inspiracion: "https://www.pinterest.com/search/pins/?q=formal%20wedding%20guest%20outfit%20green",
   },

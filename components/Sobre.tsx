@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useMusica } from "./Musica";
-import { Lirio } from "./Flores";
+import { Deco } from "./Flores";
 
 type Props = { novio: string; novia: string; iniciales: { novio: string; novia: string } };
 
@@ -31,8 +31,7 @@ export function Sobre({ novio, novia, iniciales }: Props) {
       <button type="button" className="sobre" onClick={abrir} aria-label="Abrir la invitación">
         <span className="sobre__fondo" />
         <span className="sobre__carta">
-          <Lirio id="intro-l1" className="sobre__lirio sobre__lirio--1" />
-          <Lirio id="intro-l2" className="sobre__lirio sobre__lirio--2" />
+          <Deco img="lirios" className="sobre__lirios" prioridad />
           <span className="sobre__carta-texto">
             {novio} <em>&amp;</em> {novia}
           </span>
