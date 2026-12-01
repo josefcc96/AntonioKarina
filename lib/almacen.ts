@@ -11,6 +11,8 @@ export type Respuesta = {
   cancion: string;
   /** Fecha ISO de la última respuesta. */
   fecha: string;
+  /** true si la registraron los novios desde el panel (no la familia). */
+  porAdmin?: boolean;
 };
 
 /** Una invitación personal con sus cupos. Su `id` es el final del link: /i/{id}. */
@@ -117,7 +119,8 @@ export async function actualizar(id: string, cambios: Partial<Pick<Invitacion, "
   return nueva;
 }
 
-export async function responder(id: string, respuesta: Respuesta): Promise<Invitacion | null> {
+/** Guarda la respuesta de una invitación (null la deja otra vez "sin responder"). */
+export async function responder(id: string, respuesta: Respuesta | null): Promise<Invitacion | null> {
   const inv = await obtener(id);
   if (!inv) return null;
   const nueva = { ...inv, respuesta };

@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { boda } from "@/config/boda";
 import { listar, SinAlmacen, type Invitacion } from "@/lib/almacen";
 import { adminConfigurado, esAdmin } from "@/lib/auth";
+import { fechaBoda } from "@/lib/fecha";
 import { entrar, salir } from "./acciones";
 import { Panel } from "./Panel";
 import s from "./admin.module.css";
@@ -100,7 +101,17 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
 
       {aviso && <p className={s.aviso}>{aviso}</p>}
 
-      <Panel invitaciones={invitaciones} origen={await origen()} novios={`${boda.novio} y ${boda.novia}`} />
+      <Panel
+        invitaciones={invitaciones}
+        origen={await origen()}
+        novios={`${boda.novio} y ${boda.novia}`}
+        detalles={[
+          `📅 ${fechaBoda().larga}`,
+          `⛪ Ceremonia: ${boda.ceremonia.hora} · ${boda.ceremonia.lugar}`,
+          `🥂 Recepción: ${boda.recepcion.hora} · ${boda.recepcion.lugar}`,
+          `📍 ${boda.ceremonia.direccion}`,
+        ].join("\n")}
+      />
     </main>
   );
 }

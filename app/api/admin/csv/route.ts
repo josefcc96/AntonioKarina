@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   const fecha = (iso: string) => new Date(iso).toLocaleString("es-CO", { timeZone: "America/Bogota" });
 
   const filas = [
-    ["Invitación", "Cupos", "Respuesta", "Asisten", "Nombres", "Restricciones", "Canción", "WhatsApp", "Link", "Fecha de respuesta"]
+    ["Invitación", "Cupos", "Respuesta", "Asisten", "Nombres", "Restricciones", "Canción", "WhatsApp", "Link", "Fecha de respuesta", "Registrada por"]
       .map(celda)
       .join(";"),
     ...(await listar()).map((i) => {
@@ -30,6 +30,7 @@ export async function GET(req: Request) {
         i.telefono,
         `${origen}/i/${i.id}`,
         r ? fecha(r.fecha) : "",
+        !r ? "" : r.porAdmin ? "Los novios" : "La familia",
       ]
         .map(celda)
         .join(";");

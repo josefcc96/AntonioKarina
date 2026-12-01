@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { actualizar, borrar, crear, MAX_CUPOS, type Invitacion } from "@/lib/almacen";
+import { actualizar, borrar, crear, MAX_CUPOS, obtener, responder, type Invitacion } from "@/lib/almacen";
 import { COOKIE_ADMIN, contrasenaValida, esAdmin, tokenAdmin } from "@/lib/auth";
 
 export async function entrar(formData: FormData) {
@@ -68,4 +68,44 @@ export async function borrarInvitacion(id: string) {
   if (!(await esAdmin())) throw new Error("No autorizado");
   await borrar(id);
   revalidatePath("/admin");
+}
+
+export type Asistencia = {
+  estado: "si" | "no" | "pendiente";
+  personas: number;
+  nombres: string;
+  dieta: string;
+};
+
+/** Los novios registran la asistencia de una familia (por ejemplo, si ya les confirmaron por teléfono). */
+export async function marcarAsistencia(id: string, a: Asistencia): Promise<Resultado> {
+  if (!(await esAdmin())) return { ok: false, error: "Tu sesión terminó. Vuelve a entrar." };
+  const inv = await obtener(id);
+  if (!inv) return { ok: false, error: "Esa invitación ya no existe." };
+
+  if (a.estado === "pendiente") {
+    const invitacion = await responder(id, null);
+    revalidatePath("/admin");
+    return invitacion ? { ok: true, invitacion } : { ok: false, error: "Esa invitación ya no existe." };
+  }
+
+  const asiste = a.estado === "si";
+  const personas = asiste ? Number(a.personas) : 0;
+  if (asiste && (!Number.isInteger(personas) || personas < 1 || personas > inv.cupos)) {
+    return { ok: false, error: `Pueden asistir de 1 a ${inv.cupos} ${inv.cupos === 1 ? "persona" : "personas"}.` };
+  }
+  const limpiar = (t: string, max: number) => String(t ?? "").trim().replace(/\s+/g, " ").slice(0, max);
+  const invitacion = await responder(id, {
+    asiste,
+    personas,
+    nombres: asiste ? limpiar(a.nombres, 300) : "",
+    dieta: asiste ? limpiar(a.dieta, 200) : "",
+    // La canción la elige la familia; se conserva si ya la habían dejado.
+    cancion: asiste ? (inv.respuesta?.cancion ?? "") : "",
+    fecha: new Date().toISOString(),
+    porAdmin: true,
+  });
+  if (!invitacion) return { ok: false, error: "Esa invitación ya no existe." };
+  revalidatePath("/admin");
+  return { ok: true, invitacion };
 }

@@ -54,7 +54,7 @@ export const boda = {
   vestimenta: {
     tipo: "Formal",
     caballeros: "Camisa y pantalón",
-    damas: "Vestido largo",
+    damas: "Vestido formal tono pastel",
     reservado: "Blanco y vinotinto, reservados para la novia",
     /** Paleta sugerida para los invitados. */
     paleta: [
@@ -68,8 +68,6 @@ export const boda = {
       { icono: "sol", texto: "Hace calor (≈32 °C): telas frescas como lino o seda" },
       { icono: "piedra", texto: "Calles empedradas: mejor tacón ancho" },
     ] as { icono: "sol" | "piedra" | "abanico"; texto: string }[],
-    /** Enlace a un tablero de inspiración (Pinterest, etc.). Déjalo vacío para ocultar el botón. */
-    inspiracion: "https://www.pinterest.com/search/pins/?q=formal%20wedding%20guest%20outfit%20green",
   },
 
   regalos: {

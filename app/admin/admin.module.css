@@ -1,10 +1,69 @@
+/* Colores del panel (se cambian abajo para el modo oscuro). */
+.pagina,
+.centro {
+  --a-texto: #3b3a34;
+  --a-tinta: #2f2e29;
+  --a-suave: #6d6a61;
+  --a-tenue: #8a8676;
+  --a-papel: #f6f4ef;
+  --a-campo: #fbfaf7;
+  --a-borde-campo: #a7a499;
+  --a-borde-mini: #b9b5aa;
+  --a-borde-linea: #8f8b80;
+  --a-linea: #e3e0d8;
+  --a-oliva: #4b5039;
+  --a-acento: #4b5039;
+  --a-marfil: #efebdf;
+  --a-rojo: #94392a;
+  --a-rojo-fondo: #f4e9e4;
+  --a-si-fondo: #e2e7d6;
+  --a-si: #3e4a23;
+  --a-no-fondo: #ece6e3;
+  --a-no: #7a4436;
+  --a-pend-fondo: #efe6c4;
+  --a-pend: #5a4a14;
+  --a-sombra: rgba(0, 0, 0, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  .pagina,
+  .centro {
+    --a-texto: #ddd8ca;
+    --a-tinta: #ece8dc;
+    --a-suave: #aaa595;
+    --a-tenue: #8e8a7d;
+    --a-papel: #2a2b24;
+    --a-campo: #1f201b;
+    --a-borde-campo: #5c5b51;
+    --a-borde-mini: #55554b;
+    --a-borde-linea: #6f6c62;
+    --a-linea: #3a3b33;
+    --a-oliva: #5d6447;
+    --a-acento: #c3cba8;
+    --a-marfil: #efebdf;
+    --a-rojo: #e08a78;
+    --a-rojo-fondo: #3a2622;
+    --a-si-fondo: #2f3a22;
+    --a-si: #c9dcae;
+    --a-no-fondo: #3b2a26;
+    --a-no: #e6b3a6;
+    --a-pend-fondo: #3b3420;
+    --a-pend: #e8d79c;
+    --a-sombra: rgba(0, 0, 0, 0.4);
+  }
+
+  .caja {
+    background-blend-mode: multiply;
+  }
+}
+
 .pagina {
   width: 100%;
   max-width: 1240px;
   margin: 0 auto;
   padding: 32px 20px 64px;
   font-size: 16px;
-  color: #3b3a34;
+  color: var(--a-texto);
 }
 
 .centro {
@@ -20,7 +79,7 @@
   display: flex;
   flex-direction: column;
   padding: 32px 28px;
-  background: #f6f4ef url("/textura.webp") center / 122% 136%;
+  background: var(--a-papel) url("/textura.webp") center / cover;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08), 0 12px 28px rgba(0, 0, 0, 0.14);
 }
 
@@ -30,7 +89,7 @@
   font-size: 56px;
   font-weight: 400;
   line-height: 1;
-  color: #2f2e29;
+  color: var(--a-tinta);
 }
 
 .texto {
@@ -38,7 +97,7 @@
   font-size: 14px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #6d6a61;
+  color: var(--a-suave);
 }
 
 .texto code {
@@ -57,9 +116,9 @@
   width: 100%;
   height: 42px;
   padding: 0 12px;
-  border: 1px solid #a7a499;
+  border: 1px solid var(--a-borde-campo);
   border-radius: 4px;
-  background: #fbfaf7;
+  background: var(--a-campo);
   color: inherit;
   font: inherit;
   font-size: 16px;
@@ -67,13 +126,13 @@
 
 .campo:focus {
   outline: none;
-  border-color: #4b5039;
+  border-color: var(--a-oliva);
   box-shadow: 0 0 0 3px rgba(75, 80, 57, 0.15);
 }
 
 .error {
   margin: 10px 0 0;
-  color: #94392a;
+  color: var(--a-rojo);
   font-size: 14px;
 }
 
@@ -82,8 +141,8 @@
   height: 44px;
   border: 0;
   border-radius: 6px;
-  background: #4a4b3a;
-  color: #efece3;
+  background: var(--a-oliva);
+  color: var(--a-marfil);
   font: inherit;
   font-size: 16px;
   cursor: pointer;
@@ -113,7 +172,7 @@
   align-items: center;
   height: 38px;
   padding: 0 16px;
-  border: 1px solid #8f8b80;
+  border: 1px solid var(--a-borde-linea);
   border-radius: 999px;
   background: transparent;
   color: inherit;
@@ -130,8 +189,8 @@
 .aviso {
   margin: 0 0 20px;
   padding: 12px 14px;
-  border-left: 3px solid #94392a;
-  background: #f4e9e4;
+  border-left: 3px solid var(--a-rojo);
+  background: var(--a-rojo-fondo);
   font-size: 15px;
 }
 
@@ -146,15 +205,15 @@
   display: flex;
   flex-direction: column;
   padding: 16px;
-  background: #4b5039;
-  color: #efebdf;
+  background: var(--a-oliva);
+  color: var(--a-marfil);
   border-radius: 4px;
 }
 
 .total:not(:first-child) {
-  background: #f6f4ef;
-  color: #3b3a34;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  background: var(--a-papel);
+  color: var(--a-texto);
+  box-shadow: 0 1px 3px var(--a-sombra);
 }
 
 .totalNum {
@@ -184,15 +243,17 @@
 
 .filtros {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
 .filtro {
+  white-space: nowrap;
   height: 42px;
   padding: 0 14px;
-  border: 1px solid #b9b5aa;
+  border: 1px solid var(--a-borde-mini);
   border-radius: 999px;
-  background: #fbfaf7;
+  background: var(--a-campo);
   color: inherit;
   font: inherit;
   font-size: 14px;
@@ -200,15 +261,15 @@
 }
 
 .filtroActivo {
-  border-color: #4b5039;
-  background: #4b5039;
-  color: #efebdf;
+  border-color: var(--a-oliva);
+  background: var(--a-oliva);
+  color: var(--a-marfil);
 }
 
 .vacio {
   padding: 40px 0;
   text-align: center;
-  color: #6d6a61;
+  color: var(--a-suave);
 }
 
 .oculto {
@@ -235,8 +296,8 @@
   padding: 0 20px;
   border: 0;
   border-radius: 999px;
-  background: #4b5039;
-  color: #efebdf;
+  background: var(--a-oliva);
+  color: var(--a-marfil);
   font: inherit;
   font-size: 15px;
   cursor: pointer;
@@ -268,25 +329,25 @@
 .progreso span {
   display: block;
   height: 100%;
-  background: #efebdf;
+  background: var(--a-marfil);
 }
 
 .lista {
   margin: 0;
   padding: 0;
   list-style: none;
-  background: #f6f4ef;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  background: var(--a-papel);
+  box-shadow: 0 1px 3px var(--a-sombra);
   border-radius: 4px;
 }
 
 .fila {
   display: grid;
-  grid-template-columns: minmax(150px, 1.3fr) 130px 80px minmax(140px, 1.4fr) 200px 120px;
+  grid-template-columns: minmax(150px, 1.3fr) 130px 80px minmax(140px, 1.4fr) 200px 220px;
   align-items: center;
   gap: 14px;
   padding: 12px 16px;
-  border-bottom: 1px solid #e3e0d8;
+  border-bottom: 1px solid var(--a-linea);
 }
 
 .fila:last-child {
@@ -297,8 +358,8 @@
   font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #6d6a61;
-  border-bottom-color: #d2cec3;
+  color: var(--a-suave);
+  border-bottom-color: var(--a-linea);
 }
 
 .filaNombre {
@@ -316,7 +377,7 @@
   display: block;
   margin-top: 3px;
   font-size: 13px;
-  color: #8a8676;
+  color: var(--a-tenue);
 }
 
 .estado {
@@ -328,18 +389,18 @@
 }
 
 .estadoSi {
-  background: #e2e7d6;
-  color: #3e4a23;
+  background: var(--a-si-fondo);
+  color: var(--a-si);
 }
 
 .estadoNo {
-  background: #ece6e3;
-  color: #7a4436;
+  background: var(--a-no-fondo);
+  color: var(--a-no);
 }
 
 .estadoPend {
-  background: #efe6c4;
-  color: #5a4a14;
+  background: var(--a-pend-fondo);
+  color: var(--a-pend);
 }
 
 .asisten {
@@ -349,7 +410,7 @@
 
 .asisten small {
   font-size: 13px;
-  color: #8a8676;
+  color: var(--a-tenue);
 }
 
 .detalles {
@@ -377,9 +438,9 @@
   align-items: center;
   height: 36px;
   padding: 0 12px;
-  border: 1px solid #b9b5aa;
+  border: 1px solid var(--a-borde-mini);
   border-radius: 999px;
-  background: #fbfaf7;
+  background: var(--a-campo);
   color: inherit;
   font: inherit;
   font-size: 14px;
@@ -389,13 +450,13 @@
 }
 
 .mini:hover {
-  border-color: #4b5039;
+  border-color: var(--a-oliva);
 }
 
 .miniActivo {
-  border-color: #4b5039;
-  background: #4b5039;
-  color: #efebdf;
+  border-color: var(--a-oliva);
+  background: var(--a-oliva);
+  color: var(--a-marfil);
 }
 
 .editar,
@@ -409,11 +470,11 @@
 }
 
 .editar {
-  color: #4b5039;
+  color: var(--a-acento);
 }
 
 .borrar {
-  color: #94392a;
+  color: var(--a-rojo);
 }
 
 .editar:hover,
@@ -429,10 +490,20 @@
 .vacio {
   padding: 40px 0;
   text-align: center;
-  color: #6d6a61;
+  color: var(--a-suave);
 }
 
-/* ---------- Diálogo de nueva invitación ---------- */
+.miniConfirmar {
+  border-color: var(--a-acento);
+  color: var(--a-acento);
+  font-weight: 500;
+}
+
+.porAdmin {
+  font-style: italic;
+}
+
+/* ---------- Diálogos (invitación y asistencia) ---------- */
 
 .fondoDialogo {
   position: fixed;
@@ -450,7 +521,7 @@
   display: flex;
   flex-direction: column;
   padding: 32px 28px;
-  background: #f6f4ef;
+  background: var(--a-papel);
   box-shadow: -10px 0 30px rgba(0, 0, 0, 0.18);
 }
 
@@ -465,13 +536,13 @@
 .ayuda {
   margin-top: 6px;
   font-size: 14px;
-  color: #6d6a61;
+  color: var(--a-suave);
 }
 
 .etiqueta small {
   text-transform: none;
   letter-spacing: 0;
-  color: #6d6a61;
+  color: var(--a-suave);
 }
 
 .contador {
@@ -484,8 +555,8 @@
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  border: 1px solid #8f8b80;
-  background: #fbfaf7;
+  border: 1px solid var(--a-borde-linea);
+  background: var(--a-campo);
   font-size: 22px;
   color: inherit;
   cursor: pointer;
@@ -500,7 +571,7 @@
 
 .contador small {
   font-size: 15px;
-  color: #6d6a61;
+  color: var(--a-suave);
 }
 
 .vistaLink {
@@ -509,7 +580,7 @@
   gap: 4px;
   margin-top: 22px;
   padding: 14px;
-  border: 1px dashed #a7a499;
+  border: 1px dashed var(--a-borde-campo);
   border-radius: 6px;
 }
 
@@ -517,7 +588,7 @@
   font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #6d6a61;
+  color: var(--a-suave);
 }
 
 .vistaLink code {
@@ -577,4 +648,39 @@
   .barraNueva .botonPrincipal {
     flex: 1;
   }
+}
+
+/* ---------- Asistencia registrada por los novios ---------- */
+
+.segmentos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.segmento {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--a-borde-mini);
+  border-radius: 6px;
+  background: var(--a-campo);
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.segmentoActivo {
+  border-color: var(--a-oliva);
+  background: var(--a-oliva);
+  color: var(--a-marfil);
+}
+
+.notaFamilia {
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--a-pend);
+  background: var(--a-pend-fondo);
+  color: var(--a-pend);
+  font-size: 14px;
 }

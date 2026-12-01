@@ -7,7 +7,7 @@ export const IMG = {
   follaje: { src: "/follaje.webp", width: 600, height: 800 },
   ovalo: { src: "/ovalo.webp", width: 902, height: 1120 },
   liriosFondo: { src: "/lirios_fondo.webp", width: 675, height: 1200 },
-  textura: { src: "/textura.webp", width: 2400, height: 1600 },
+  textura: { src: "/textura.webp", width: 1880, height: 1240 },
 };
 
 type Props = {

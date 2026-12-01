@@ -15,7 +15,6 @@ import {
   IcoFiesta,
   IcoLuna,
   IcoCalendario,
-  IcoExterno,
   IcoFlecha,
   IcoPersonas,
   IcoPiedra,
@@ -26,27 +25,12 @@ import {
 import { DiscoMusica, MusicaProvider } from "./Musica";
 import { Rsvp } from "./Rsvp";
 import { Sobre } from "./Sobre";
+import { fechaBoda } from "@/lib/fecha";
 
 /** Lo que la página necesita de una invitación personal (sin datos privados). */
 export type InvitacionPublica = { id: string; nombre: string; cupos: number; respuesta: Respuesta | null };
 
 const lugares = (n: number) => `${n} ${n === 1 ? "lugar" : "lugares"}`;
-
-const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
-const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-
-/** Fecha de la boda en hora de Colombia. */
-function fechaBoda() {
-  const d = new Date(new Date(boda.fechaISO).getTime() - 5 * 3600 * 1000);
-  const dd = d.getUTCDate();
-  const mm = d.getUTCMonth();
-  const aa = d.getUTCFullYear();
-  return {
-    dia: DIAS[d.getUTCDay()],
-    larga: `${DIAS[d.getUTCDay()]} ${dd} de ${MESES[mm]} de ${aa}`,
-    corta: `${dd} · ${mm + 1} · ${aa}`,
-  };
-}
 
 const mapaEmbed = ([lat, lng]: [number, number]) => `https://www.google.com/maps?q=${lat},${lng}&z=17&output=embed`;
 
@@ -68,7 +52,6 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
   const nav: [string, string][] = [
     ...(hayHistoria ? ([["#historia", tituloHistoria]] as [string, string][]) : []),
     ["#dia", "El día"],
-    ["#ubicacion", "Ubicación"],
     ["#vestimenta", "Vestimenta"],
     ["#regalos", "Regalos"],
   ];
@@ -219,22 +202,27 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
                 { ...boda.recepcion, nombre: "Recepción", oscura: true },
               ].map((e) => (
                 <li key={e.nombre} className="linea-tiempo__item">
-                  <div className={`momento ${e.oscura ? "momento--oliva" : "papel"}`}>
-                    <span className="momento__hora">{e.hora}</span>
-                    <span className="momento__nombre">{e.nombre}</span>
-                    <span className="momento__lugar">{e.lugar}</span>
-                    <span className="momento__dir">{e.direccion}</span>
-                    <div className="momento__botones">
-                      <a href={e.mapa} target="_blank" rel="noopener noreferrer" className={`boton ${e.oscura ? "boton--marfil" : "boton--oliva"}`}>
-                        <IcoPin />
-                        Cómo llegar
-                      </a>
-                      <a href="/calendario.ics" className={`boton ${e.oscura ? "boton--linea-clara" : "boton--linea"}`}>
-                        <IcoCalendario />
-                        Al calendario
-                      </a>
+                  <article className={`momento ${e.oscura ? "momento--oliva" : "papel"}`}>
+                    <a href={e.mapa} target="_blank" rel="noopener noreferrer" className="momento__mapa" aria-label={`Abrir ${e.lugar} en Google Maps`}>
+                      <iframe src={mapaEmbed(e.coords)} title={`Mapa: ${e.lugar}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" tabIndex={-1} />
+                    </a>
+                    <div className="momento__cuerpo">
+                      <span className="momento__hora">{e.hora}</span>
+                      <span className="momento__nombre">{e.nombre}</span>
+                      <span className="momento__lugar">{e.lugar}</span>
+                      <span className="momento__dir">{e.direccion}</span>
+                      <div className="momento__botones">
+                        <a href={e.mapa} target="_blank" rel="noopener noreferrer" className={`boton ${e.oscura ? "boton--marfil" : "boton--oliva"}`}>
+                          <IcoPin />
+                          Cómo llegar
+                        </a>
+                        <a href="/calendario.ics" className={`boton ${e.oscura ? "boton--linea-clara" : "boton--linea"}`}>
+                          <IcoCalendario />
+                          Al calendario
+                        </a>
+                      </div>
                     </div>
-                  </div>
+                  </article>
                 </li>
               ))}
             </ol>
@@ -258,45 +246,6 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
                 })}
               </ol>
             </div>
-          </Aparecer>
-        </section>
-
-        {/* ---------- Ubicación ---------- */}
-        <section id="ubicacion" className="ubicacion">
-          <div className="ubicacion__banda">
-            <div className="ubicacion__banda-texto">
-              <h2 className="titulo">Ubicación</h2>
-              <p className="versal">Mompox · Bolívar</p>
-            </div>
-          </div>
-          <Aparecer className="ubicacion__mapas">
-            {[
-              { ...boda.ceremonia, etiqueta: "Ceremonia" },
-              { ...boda.recepcion, etiqueta: "Recepción" },
-            ].map((l) => (
-              <article key={l.etiqueta} className="mapa papel">
-                <iframe
-                  className="mapa__marco"
-                  src={mapaEmbed(l.coords)}
-                  title={`Mapa: ${l.lugar}`}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-                <div className="mapa__info">
-                  <div>
-                    <span className="versal">
-                      {l.etiqueta} · {l.hora}
-                    </span>
-                    <span className="mapa__lugar">{l.lugar}</span>
-                    <span className="mapa__dir">{l.direccion}</span>
-                  </div>
-                  <a href={l.mapa} target="_blank" rel="noopener noreferrer" className="boton boton--oliva">
-                    <IcoExterno />
-                    Abrir en Google Maps
-                  </a>
-                </div>
-              </article>
-            ))}
           </Aparecer>
         </section>
 
@@ -329,12 +278,15 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
               </ul>
             </div>
             <div className="vestimenta__col">
-              <div className="reservado">
+              <div className="reservado" role="note">
                 <span className="reservado__colores" aria-hidden="true">
                   <span className="reservado__color reservado__color--blanco" />
                   <span className="reservado__color reservado__color--vino" />
                 </span>
-                <span>{boda.vestimenta.reservado}</span>
+                <span className="reservado__texto">
+                  <span className="reservado__etq">Importante</span>
+                  <strong>{boda.vestimenta.reservado}</strong>
+                </span>
               </div>
               <p className="versal vestimenta__rotulo">Para tener en cuenta</p>
               <ul className="consejos">
@@ -348,12 +300,6 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
                   );
                 })}
               </ul>
-              {boda.vestimenta.inspiracion && (
-                <a href={boda.vestimenta.inspiracion} target="_blank" rel="noopener noreferrer" className="boton boton--linea vestimenta__inspiracion">
-                  Ver inspiración
-                  <IcoExterno />
-                </a>
-              )}
             </div>
           </Aparecer>
         </section>

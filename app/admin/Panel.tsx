@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { Invitacion } from "@/lib/almacen";
-import { borrarInvitacion, crearInvitacion, editarInvitacion } from "./acciones";
+import { borrarInvitacion, crearInvitacion, editarInvitacion, marcarAsistencia, type Asistencia } from "./acciones";
 import s from "./admin.module.css";
 
 type Filtro = "todas" | "si" | "no" | "pendientes";
@@ -30,20 +30,27 @@ function waNumero(tel: string) {
   return d.length === 10 && d.startsWith("3") ? `57${d}` : d;
 }
 
-type Props = { invitaciones: Invitacion[]; origen: string; novios: string };
+type Props = {
+  invitaciones: Invitacion[];
+  origen: string;
+  novios: string;
+  /** Día, horas y lugares de la boda, ya formateados (una línea por dato). */
+  detalles: string;
+};
 
-export function Panel({ invitaciones, origen, novios }: Props) {
+export function Panel({ invitaciones, origen, novios, detalles }: Props) {
   const router = useRouter();
   const [buscar, setBuscar] = useState("");
   const [filtro, setFiltro] = useState<Filtro>("todas");
   const [copiado, setCopiado] = useState<string | null>(null);
   const [editando, setEditando] = useState<Invitacion | "nueva" | null>(null);
+  const [confirmando, setConfirmando] = useState<Invitacion | null>(null);
   const [pendiente, iniciar] = useTransition();
   const [borrando, setBorrando] = useState<string | null>(null);
 
   const link = (id: string) => `${origen}/i/${id}`;
   const mensaje = (inv: Invitacion) =>
-    `Hola ${inv.nombre} 💌 Con mucho cariño les compartimos la invitación a nuestra boda. Hemos reservado ${inv.cupos} ${
+    `Hola ${inv.nombre} 💌 Con mucho cariño les compartimos la invitación a nuestra boda.\n\n${detalles}\n\nHemos reservado ${inv.cupos} ${
       inv.cupos === 1 ? "lugar" : "lugares"
     } para ustedes. Ábranla y confirmen aquí: ${link(inv.id)}\n\n${novios}`;
   const wa = (inv: Invitacion) =>
@@ -186,7 +193,12 @@ export function Panel({ invitaciones, origen, novios }: Props) {
                   <span className={`${s.estado} ${!r ? s.estadoPend : r.asiste ? s.estadoSi : s.estadoNo}`}>
                     {!r ? "Sin responder" : r.asiste ? "Asiste" : "No asiste"}
                   </span>
-                  {r && <span className={s.filaFecha}>{fecha(r.fecha)}</span>}
+                  {r && (
+                    <span className={s.filaFecha}>
+                      {fecha(r.fecha)}
+                      {r.porAdmin && <span className={s.porAdmin}> · por ustedes</span>}
+                    </span>
+                  )}
                 </div>
                 <div className={s.asisten}>
                   {r ? r.personas : "—"} <small>de {inv.cupos}</small>
@@ -210,6 +222,13 @@ export function Panel({ invitaciones, origen, novios }: Props) {
                   </a>
                 </div>
                 <div className={s.filaFin}>
+                  <button
+                    type="button"
+                    className={`${s.mini} ${!r ? s.miniConfirmar : ""}`}
+                    onClick={() => setConfirmando(inv)}
+                  >
+                    {!r ? "Confirmar" : "Cambiar"}
+                  </button>
                   <button type="button" className={s.editar} onClick={() => setEditando(inv)}>
                     Editar
                   </button>
@@ -226,6 +245,17 @@ export function Panel({ invitaciones, origen, novios }: Props) {
             );
           })}
         </ul>
+      )}
+
+      {confirmando && (
+        <DialogoAsistencia
+          inv={confirmando}
+          onCerrar={() => setConfirmando(null)}
+          onGuardada={() => {
+            router.refresh();
+            setConfirmando(null);
+          }}
+        />
       )}
 
       {editando && (
@@ -354,6 +384,146 @@ function Dialogo({
         <div className={s.dialogoAcciones}>
           <button type="submit" className={s.botonPrincipal} disabled={guardando}>
             {guardando ? "Guardando…" : inicial ? "Guardar cambios" : "Crear y copiar link"}
+          </button>
+          <button type="button" className={s.botonSec} onClick={onCerrar}>
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+/** Los novios registran a mano la respuesta de una familia (p. ej. si les confirmaron por teléfono). */
+function DialogoAsistencia({
+  inv,
+  onCerrar,
+  onGuardada,
+}: {
+  inv: Invitacion;
+  onCerrar: () => void;
+  onGuardada: () => void;
+}) {
+  const r = inv.respuesta;
+  const [estado, setEstado] = useState<Asistencia["estado"]>(!r ? "si" : r.asiste ? "si" : "no");
+  const [personas, setPersonas] = useState(r?.asiste ? r.personas : inv.cupos);
+  const [nombres, setNombres] = useState(r?.nombres ?? "");
+  const [dieta, setDieta] = useState(r?.dieta ?? "");
+  const [error, setError] = useState("");
+  const [guardando, iniciar] = useTransition();
+
+  const guardar = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    iniciar(async () => {
+      const res = await marcarAsistencia(inv.id, { estado, personas, nombres, dieta });
+      if (res.ok) onGuardada();
+      else setError(res.error);
+    });
+  };
+
+  const opciones: [Asistencia["estado"], string][] = [
+    ["si", "Asisten"],
+    ["no", "No asisten"],
+    ["pendiente", "Sin responder"],
+  ];
+
+  return (
+    <div className={s.fondoDialogo} onClick={onCerrar}>
+      <form
+        className={s.dialogo}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-asistencia"
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={guardar}
+        onKeyDown={(e) => e.key === "Escape" && onCerrar()}
+      >
+        <h2 id="titulo-asistencia" className={s.tituloDialogo}>
+          Asistencia
+        </h2>
+        <p className={s.ayuda}>
+          <strong>{inv.nombre}</strong> · {inv.cupos} {inv.cupos === 1 ? "cupo" : "cupos"}
+        </p>
+
+        {r && !r.porAdmin && (
+          <p className={s.notaFamilia}>
+            La familia respondió el {fecha(r.fecha)}. Si guardas, se reemplaza su respuesta.
+          </p>
+        )}
+
+        <span className={s.etiqueta} id="a-estado">
+          ¿Asisten?
+        </span>
+        <div className={s.segmentos} role="group" aria-labelledby="a-estado">
+          {opciones.map(([id, txt]) => (
+            <button
+              key={id}
+              type="button"
+              className={`${s.segmento} ${estado === id ? s.segmentoActivo : ""}`}
+              aria-pressed={estado === id}
+              onClick={() => setEstado(id)}
+            >
+              {txt}
+            </button>
+          ))}
+        </div>
+
+        {estado === "si" && (
+          <>
+            <span className={s.etiqueta} id="a-personas">
+              ¿Cuántas personas?
+            </span>
+            <div className={s.contador} role="group" aria-labelledby="a-personas">
+              <button type="button" onClick={() => setPersonas((n) => Math.max(1, n - 1))} aria-label="Una persona menos">
+                −
+              </button>
+              <span aria-live="polite">{personas}</span>
+              <button
+                type="button"
+                onClick={() => setPersonas((n) => Math.min(inv.cupos, n + 1))}
+                aria-label="Una persona más"
+              >
+                +
+              </button>
+              <small>de {inv.cupos}</small>
+            </div>
+
+            <label className={s.etiqueta} htmlFor="a-nombres">
+              Nombres <small>(opcional)</small>
+            </label>
+            <input
+              id="a-nombres"
+              className={s.campo}
+              value={nombres}
+              onChange={(e) => setNombres(e.target.value)}
+              placeholder="Ej.: Luis, Ana, Sofía"
+              maxLength={300}
+            />
+
+            <label className={s.etiqueta} htmlFor="a-dieta">
+              Restricciones alimentarias <small>(opcional)</small>
+            </label>
+            <input
+              id="a-dieta"
+              className={s.campo}
+              value={dieta}
+              onChange={(e) => setDieta(e.target.value)}
+              placeholder="Ej.: vegetariano"
+              maxLength={200}
+            />
+          </>
+        )}
+
+        {estado === "pendiente" && r && (
+          <p className={s.ayuda}>Se borrará la respuesta y la familia podrá confirmar desde su link.</p>
+        )}
+
+        {error && <p className={s.error}>{error}</p>}
+
+        <div className={s.dialogoAcciones}>
+          <button type="submit" className={s.botonPrincipal} disabled={guardando}>
+            {guardando ? "Guardando…" : "Guardar"}
           </button>
           <button type="button" className={s.botonSec} onClick={onCerrar}>
             Cancelar

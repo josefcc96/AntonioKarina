@@ -9,15 +9,17 @@ Cada familia recibe un **link personal con sus cupos** (ej. `/i/familia-herrera-
 
 1. Sobre sellado de entrada: "Una invitación especial para Familia X" y los lugares reservados (al abrirlo arranca la música)
 2. Portada con marco de encaje, disco "Dale play", ceremonia/recepción y "Agregar al calendario" (`/calendario.ics`)
-3. Nuestra historia (solo aparece cuando se llena `historia.texto`)
-4. El gran día: ceremonia y recepción
-5. Ubicación: mapas de la iglesia y de la recepción con botón a Google Maps
-6. Código de vestimenta, paleta y "Para tener en cuenta"
-7. Regalos (lluvia de sobres)
-8. Confirmación: con el link personal, la familia elige cuántos asisten (hasta sus cupos), nombres, restricciones y canción
-9. Cuenta regresiva
+3. Nosotros / Nuestra historia (fotos; el texto se llena en `historia.texto`)
+4. El gran día: tarjetas de ceremonia y recepción con su mapa integrado (al tocarlo abre Google Maps) e itinerario
+5. Código de vestimenta, paleta y "Para tener en cuenta"
+6. Regalos (lluvia de sobres)
+7. Confirmación: con el link personal, la familia elige cuántos asisten (hasta sus cupos), nombres, restricciones y canción
+8. Cuenta regresiva
 
 La página general (`/`, sin link personal) muestra todo y, en la confirmación, pide abrir el link personal.
+
+La invitación y el panel se adaptan al **modo oscuro** del teléfono o navegador: fondo de noche y tarjetas oscuras;
+el encaje, el sobre y las polaroids siguen claros, como papel sobre una mesa.
 
 ## Editar el contenido
 
@@ -51,7 +53,9 @@ Las invitaciones y sus respuestas se guardan en **Upstash Redis** (gratis) media
 En `/admin`, con contraseña:
 
 - **Nueva invitación:** nombre (así aparece en el sobre), cupos y WhatsApp opcional. Se crea el link personal y se copia.
-- Por invitación: **Copiar link**, **WhatsApp** (abre WhatsApp con el mensaje y el link listos), **Editar** y **Borrar**.
+- Por invitación: **Copiar link**, **WhatsApp** (abre WhatsApp con el mensaje, el día, los lugares y el link listos), **Editar** y **Borrar**.
+- **Confirmar / Cambiar:** los novios registran la asistencia de una familia que les confirmó por otro medio
+  (asisten con cuántas personas, no asisten, o volver a "sin responder"). En la lista aparece "por ustedes".
 - Totales (personas confirmadas de los lugares reservados, respondieron, sin responder), búsqueda y filtros.
 - **Descargar Excel (CSV)** con todas las invitaciones y respuestas.
 

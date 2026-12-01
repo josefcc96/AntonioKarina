@@ -4,6 +4,7 @@
  */
 
 :root {
+  color-scheme: light dark;
   --fondo: #e6e4dc;
   --papel: #f6f4ef;
   --oliva: #4b5039;
@@ -93,7 +94,7 @@ button {
 }
 
 .papel {
-  background: var(--papel) url("/textura.webp") center / 122% 136%;
+  background: var(--papel) url("/textura.webp") center / cover;
   box-shadow: var(--sombra-papel);
 }
 
@@ -345,7 +346,7 @@ button {
   position: absolute;
   z-index: 2;
   left: 5.6cqw;
-  top: 50.3cqw;
+  top: 53cqw;
   width: 88.7cqw;
   display: flex;
   flex-direction: column;
@@ -354,7 +355,8 @@ button {
 }
 
 .portada__honor {
-  max-width: 56cqw;
+  max-width: 66cqw;
+  text-wrap: balance;
   font-size: 3.35cqw;
   line-height: 1.5;
 }
@@ -666,6 +668,8 @@ button {
 }
 
 .linea-tiempo__item {
+  --alto-mapa: 150px;
+  --punto: calc(var(--alto-mapa) + 22px);
   position: relative;
   padding-left: 34px;
 }
@@ -674,7 +678,7 @@ button {
   content: "";
   position: absolute;
   left: 0;
-  top: 6px;
+  top: var(--punto);
   width: 18px;
   height: 18px;
   border-radius: 50%;
@@ -686,14 +690,43 @@ button {
   content: "";
   position: absolute;
   left: 8px;
-  top: 30px;
-  bottom: -30px;
+  top: calc(var(--punto) + 24px);
+  bottom: calc(-22px - var(--punto) + 6px);
   width: 2px;
   background: var(--salvia);
 }
 
 .momento {
   display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Mapa integrado en la parte de arriba de la tarjeta; al tocarlo abre Google Maps. */
+.momento__mapa {
+  position: relative;
+  display: block;
+  height: var(--alto-mapa);
+  background: #e9ebe1;
+  border-bottom: 1px solid var(--borde);
+}
+
+.momento--oliva .momento__mapa {
+  border-bottom-color: rgba(239, 235, 223, 0.25);
+}
+
+.momento__mapa iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  filter: saturate(0.75) sepia(0.12);
+  pointer-events: none;
+}
+
+.momento__cuerpo {
+  display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 4px;
   padding: 18px;
@@ -808,110 +841,29 @@ button {
   color: var(--tinta-suave);
 }
 
-/* ---------- Ubicación ---------- */
-
-.ubicacion {
-  position: relative;
-  padding-bottom: 56px;
-}
-
-.ubicacion__banda {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  height: 210px;
-  background: #3c3e37 url("/lirios_fondo.webp") center 30% / cover;
-}
-
-.ubicacion__banda::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(20, 22, 18, 0.72), rgba(20, 22, 18, 0.15) 65%);
-}
-
-.ubicacion__banda-texto {
-  position: relative;
-  width: 100%;
-  max-width: var(--ancho);
-  margin: 0 auto;
-  padding: 0 24px 20px;
-  color: #fff;
-}
-
-.ubicacion__banda-texto .titulo {
-  color: #fff;
-  font-size: 62px;
-}
-
-.ubicacion__banda-texto .versal {
-  color: #fff;
-  font-size: 15px;
-}
-
-.ubicacion__mapas {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  max-width: 480px;
-  margin: 0 auto;
-  padding: 22px 20px 0;
-}
-
-.mapa {
-  overflow: hidden;
-  border-radius: 2px;
-}
-
-.mapa__marco {
-  display: block;
-  width: 100%;
-  height: 180px;
-  border: 0;
-  background: #e9ebe1;
-  filter: saturate(0.75) sepia(0.12);
-  /* En el celular el mapa no atrapa el desplazamiento; se abre con el botón. */
-  pointer-events: none;
-}
-
-.mapa__info {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px;
-}
-
-.mapa__info > div {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.mapa__lugar {
-  font-size: 19px;
-  font-weight: 500;
-}
-
-.mapa__dir {
-  font-size: 15px;
-  color: var(--tinta-media);
-}
-
 /* ---------- Código de vestimenta ---------- */
 
 .vestimenta {
-  padding-top: 120px;
+  padding-top: 84px;
+  padding-bottom: 28px;
+}
+
+/* El PNG de lirios termina en un corte recto: se desvanece abajo para que no se note. */
+.vestimenta__lirios,
+.regalos__lirios {
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 92%);
+  mask-image: linear-gradient(to bottom, #000 62%, transparent 92%);
 }
 
 .vestimenta__lirios {
   right: 30px;
-  top: 16px;
+  top: 0;
   width: 120px;
 }
 
 .vestimenta__follaje {
   right: -30px;
-  top: 56px;
+  top: 30px;
   width: 120px;
 }
 
@@ -987,17 +939,38 @@ button {
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
 
+/* Aviso resaltado: blanco y vinotinto son de la novia. */
 .reservado {
   display: flex;
   align-items: center;
   gap: 14px;
   width: 100%;
-  padding: 12px 14px;
+  padding: 14px 16px;
+  border: 1px solid rgba(107, 31, 42, 0.28);
+  border-left: 4px solid #6b1f2a;
   border-radius: 4px;
-  background: #f1ece6;
-  font-size: 15px;
+  background: #f5e9e9;
+  color: #4a1820;
+  font-size: 16px;
   line-height: 1.35;
   text-align: left;
+}
+
+.reservado__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.reservado__etq {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #6b1f2a;
+}
+
+.reservado strong {
+  font-weight: 500;
 }
 
 .reservado__colores {
@@ -1067,6 +1040,11 @@ button {
 
 /* ---------- Regalos ---------- */
 
+.regalos {
+  padding-top: 44px;
+  padding-bottom: 28px;
+}
+
 .regalos__tarjeta {
   position: relative;
   max-width: 440px;
@@ -1095,7 +1073,7 @@ button {
 /* ---------- Confirmación ---------- */
 
 .rsvp {
-  padding-top: 32px;
+  padding-top: 28px;
 }
 
 .rsvp__grid {
@@ -1508,7 +1486,7 @@ button {
   padding-top: 18%;
   overflow: hidden;
   border-radius: 2px;
-  background: var(--papel) url("/textura.webp") center / 122% 136%;
+  background: var(--papel) url("/textura.webp") center / cover;
   transition: transform 1s cubic-bezier(0.3, 0.7, 0.2, 1) 0.55s;
 }
 
@@ -1739,7 +1717,7 @@ button {
 
   .portada__texto {
     left: 1.8cqw;
-    top: 70cqw;
+    top: 72.5cqw;
     width: 60.2cqw;
   }
 
@@ -1762,7 +1740,7 @@ button {
   .portada__tarjeta {
     gap: 22px;
     padding: 48px 48px 40px;
-    background: var(--papel) url("/textura.webp") center / 122% 136%;
+    background: var(--papel) url("/textura.webp") center / cover;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1), 0 18px 40px rgba(0, 0, 0, 0.14);
   }
 
@@ -1909,6 +1887,7 @@ button {
   }
 
   .linea-tiempo__item {
+    --alto-mapa: 230px;
     padding-left: 0;
   }
 
@@ -1931,8 +1910,11 @@ button {
 
   .momento {
     height: 100%;
+  }
+
+  .momento__cuerpo {
     gap: 8px;
-    padding: 32px;
+    padding: 30px 32px 32px;
   }
 
   .momento__hora {
@@ -2011,73 +1993,21 @@ button {
     font-size: 15px;
   }
 
-  /* Ubicación */
-  .ubicacion {
-    padding-bottom: 96px;
-  }
-
-  .ubicacion__banda {
-    height: 300px;
-  }
-
-  .ubicacion__banda-texto {
-    padding: 0 40px 36px;
-  }
-
-  .ubicacion__banda-texto .titulo {
-    font-size: 96px;
-  }
-
-  .ubicacion__banda-texto .versal {
-    font-size: 17px;
-  }
-
-  .ubicacion__mapas {
-    max-width: calc(var(--ancho) + 80px);
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px;
-    padding: 40px 40px 0;
-  }
-
-  .mapa__marco {
-    height: 260px;
-    pointer-events: auto;
-  }
-
-  .mapa__info {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 24px 26px 26px;
-  }
-
-  .mapa__lugar {
-    font-size: 23px;
-  }
-
-  .mapa__info .boton {
-    flex: none;
-    min-height: 48px;
-    padding: 0 22px;
-  }
-
   /* Vestimenta */
   .vestimenta {
     padding-top: 110px;
   }
 
   .vestimenta__lirios {
-    right: 60px;
-    top: 30px;
-    width: 170px;
+    right: calc(50% - 530px - 40px);
+    top: 8px;
+    width: 160px;
   }
 
   .vestimenta__follaje {
-    right: -30px;
-    top: 80px;
-    width: 170px;
+    right: calc(50% - 530px - 100px);
+    top: 50px;
+    width: 150px;
   }
 
   .vestimenta__tarjeta {
@@ -2135,10 +2065,6 @@ button {
     font-size: 17px;
   }
 
-  .vestimenta__inspiracion {
-    align-self: flex-start;
-    margin-top: 6px;
-  }
 
   /* Regalos */
   .regalos__tarjeta {
@@ -2173,7 +2099,7 @@ button {
     display: grid;
     grid-template-columns: 5fr 6fr;
     gap: 64px;
-    align-items: start;
+    align-items: center;
   }
 
   .rsvp__arte {
@@ -2203,9 +2129,10 @@ button {
 
   .rsvp__saludo {
     position: absolute;
-    left: 6cqw;
-    top: 38cqw;
-    width: 84cqw;
+    left: 13cqw;
+    top: 66cqw;
+    width: 70cqw;
+    transform: translateY(-50%);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -2215,7 +2142,7 @@ button {
 
   .rsvp__para {
     font-family: var(--f-guion-stack);
-    font-size: 12.5cqw;
+    font-size: 10.5cqw;
     line-height: 0.9;
   }
 
@@ -2271,6 +2198,11 @@ button {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
+  }
+
+  /* Si una etiqueta ocupa dos líneas, las dos cajas quedan alineadas abajo. */
+  .formulario__doble .formulario__campo > :last-child {
+    margin-top: auto;
   }
 
   .formulario__enviar {
@@ -2389,3 +2321,198 @@ button {
     transform: none;
   }
 }
+
+/* ==========================================================================
+ * Modo oscuro (cuando el teléfono o el navegador están en modo oscuro).
+ * Fondo de noche y tarjetas de papel oscuro. El óvalo de encaje, el sobre y
+ * las polaroids siguen claros, como objetos de papel sobre una mesa oscura,
+ * y por eso conservan la tinta oscura.
+ * ========================================================================== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #1a1b16;
+    --papel: #2a2b24;
+    --oliva: #5d6447;
+    --oliva-oscuro: #b9c39c;
+    --tinta: #ece8dc;
+    --tinta-media: #d8d3c5;
+    --tinta-suave: #aca797;
+    --borde: #46473d;
+    --salvia: #8c9873;
+    --sombra-papel: 0 2px 6px rgba(0, 0, 0, 0.35), 0 14px 30px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Objetos claros: conservan los colores originales. */
+  .portada__arte,
+  .rsvp__arte,
+  .polaroid,
+  .sobre {
+    --papel: #f6f4ef;
+    --oliva: #4b5039;
+    --tinta: #2f2e29;
+    --tinta-media: #3b3a34;
+    --tinta-suave: #5d5a51;
+    --borde: #d2cec3;
+    --salvia: #a3ad8a;
+    color: var(--tinta);
+  }
+
+  /* La pastilla "Faltan N días" queda sobre el fondo oscuro, no sobre el encaje. */
+  .portada__faltan {
+    --papel: #2a2b24;
+    --tinta: #ece8dc;
+    color: var(--tinta);
+  }
+
+  body {
+    background-image:
+      radial-gradient(ellipse 80% 40% at 15% 6%, rgba(255, 255, 255, 0.05), transparent 70%),
+      radial-gradient(ellipse 60% 35% at 85% 45%, rgba(255, 255, 255, 0.03), transparent 70%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  a {
+    color: #c3cba8;
+  }
+
+  :focus-visible {
+    outline-color: #c3cba8;
+  }
+
+  /* Papel oscuro: la textura se mezcla con el color para que se note el grano. */
+  .papel,
+  .portada__tarjeta {
+    background-blend-mode: multiply;
+  }
+
+  .portada__ovalo,
+  .rsvp__ovalo {
+    filter: brightness(0.94) drop-shadow(0 1.5cqw 2.5cqw rgba(0, 0, 0, 0.45));
+  }
+
+  .polaroid {
+    background: #ece9e1;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), 0 12px 24px rgba(0, 0, 0, 0.5);
+  }
+
+  .boton--linea {
+    border-color: #77746a;
+  }
+
+  .boton--linea:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .boton--marfil {
+    color: #2f2e29;
+  }
+
+  .pastilla,
+  .evento {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  }
+
+  .flotante {
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Mapas en versión nocturna. */
+  .momento__mapa {
+    background: #2f3128;
+  }
+
+  .momento__mapa iframe {
+    filter: invert(0.9) hue-rotate(180deg) saturate(0.55) brightness(0.95) contrast(0.9);
+  }
+
+  .momento--oliva {
+    background: #3f4431;
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+  }
+
+  .momento--oliva .momento__mapa {
+    border-bottom-color: rgba(239, 235, 223, 0.15);
+  }
+
+  .itinerario__icono {
+    background: #4d5440;
+  }
+
+  .linea-tiempo__item::before {
+    background: var(--salvia);
+  }
+
+  .reservado {
+    border-color: rgba(214, 139, 152, 0.3);
+    border-left-color: #b4505f;
+    background: #3a2329;
+    color: #f2dde0;
+  }
+
+  .reservado__etq {
+    color: #e3a2ad;
+  }
+
+  .paleta__color,
+  .reservado__color--blanco {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  }
+
+  .consejos li {
+    background: #323628;
+  }
+
+  /* Formulario de confirmación */
+  .opcion {
+    background: #34352d;
+  }
+
+  .cupo,
+  .campo {
+    border-color: #5c5b51;
+    background: #1f201b;
+    color: var(--tinta);
+  }
+
+  .campo::placeholder {
+    color: #8d897c;
+  }
+
+  .campo:focus {
+    border-color: var(--salvia);
+    box-shadow: 0 0 0 3px rgba(140, 152, 115, 0.25);
+  }
+
+  .formulario__error {
+    border-left-color: #c46a58;
+    background: #3a2622;
+  }
+
+  .formulario__enviar {
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  }
+
+  .portada__tarjeta > .pastilla {
+    background: #33342c;
+  }
+
+  .intro__hint {
+    color: var(--salvia);
+  }
+}
+
+@media (prefers-color-scheme: dark) and (min-width: 960px) {
+  .barra {
+    background: rgba(26, 27, 22, 0.86);
+    border-bottom-color: rgba(255, 255, 255, 0.06);
+  }
+
+  .portada__tarjeta {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 18px 40px rgba(0, 0, 0, 0.5);
+  }
+
+  .portada__sobre {
+    filter: brightness(0.94) drop-shadow(0 2cqw 3cqw rgba(0, 0, 0, 0.5));
+  }
+}
+
