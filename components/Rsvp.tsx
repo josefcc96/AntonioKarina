@@ -18,6 +18,8 @@ type Estado = "editando" | "enviando" | "listo";
 
 /** Formulario de confirmación de una invitación personal con cupos. */
 export function Rsvp({ id, nombre, cupos, respuesta, fechaLimite, whatsapp }: Props) {
+  /** Invitación de una sola persona: los textos van en singular. */
+  const uno = cupos === 1;
   const [estado, setEstado] = useState<Estado>(respuesta ? "listo" : "editando");
   const [guardada, setGuardada] = useState<Respuesta | null>(respuesta);
   const [asiste, setAsiste] = useState<boolean | null>(respuesta ? respuesta.asiste : null);
@@ -56,19 +58,33 @@ export function Rsvp({ id, nombre, cupos, respuesta, fechaLimite, whatsapp }: Pr
 
   if (estado === "listo" && guardada) {
     const texto = guardada.asiste
-      ? `Hola, somos ${nombre}. ¡Confirmamos ${guardada.personas} ${guardada.personas === 1 ? "persona" : "personas"} para la boda! 💍`
-      : `Hola, somos ${nombre}. Lamentablemente no podremos asistir a la boda, pero los llevamos en el corazón. 💛`;
+      ? uno
+        ? `Hola, soy ${nombre}. ¡Confirmo mi asistencia a la boda! 💍`
+        : `Hola, somos ${nombre}. ¡Confirmamos ${guardada.personas} ${guardada.personas === 1 ? "persona" : "personas"} para la boda! 💍`
+      : uno
+        ? `Hola, soy ${nombre}. Lamentablemente no podré asistir a la boda, pero los llevo en el corazón. 💛`
+        : `Hola, somos ${nombre}. Lamentablemente no podremos asistir a la boda, pero los llevamos en el corazón. 💛`;
     return (
       <div className="rsvp__gracias">
         <h2 className="titulo titulo--rsvp">{guardada.asiste ? "¡Gracias!" : "Gracias"}</h2>
         <p className="rsvp__gracias-texto">
           {guardada.asiste ? (
             <>
-              Recibimos su confirmación: <strong>{guardada.personas} de {cupos}</strong>{" "}
-              {guardada.personas === 1 ? "persona asistirá" : "personas asistirán"}. ¡Los esperamos!
+              {uno ? (
+                <>Recibimos tu confirmación. ¡Te esperamos!</>
+              ) : (
+                <>
+                  Recibimos su confirmación: <strong>{guardada.personas} de {cupos}</strong>{" "}
+                  {guardada.personas === 1 ? "persona asistirá" : "personas asistirán"}. ¡Los esperamos!
+                </>
+              )}
             </>
           ) : (
-            <>Lamentamos que no puedan acompañarnos. Gracias por avisarnos, los llevamos en el corazón.</>
+            <>
+              {uno
+                ? "Lamentamos que no puedas acompañarnos. Gracias por avisarnos, te llevamos en el corazón."
+                : "Lamentamos que no puedan acompañarnos. Gracias por avisarnos, los llevamos en el corazón."}
+            </>
           )}
         </p>
         <div className="rsvp__gracias-botones">
@@ -111,21 +127,23 @@ export function Rsvp({ id, nombre, cupos, respuesta, fechaLimite, whatsapp }: Pr
       </div>
 
       <fieldset className="formulario__grupo">
-        <legend className="formulario__etq">¿Podrán acompañarnos?</legend>
+        <legend className="formulario__etq">{uno ? "¿Podrás acompañarnos?" : "¿Podrán acompañarnos?"}</legend>
         <div className="opciones">
           <button type="button" className="opcion" aria-pressed={asiste === true} onClick={() => setAsiste(true)}>
             <IcoCheck />
-            Sí, ¡ahí estaremos!
+            {uno ? "Sí, ¡ahí estaré!" : "Sí, ¡ahí estaremos!"}
           </button>
           <button type="button" className="opcion" aria-pressed={asiste === false} onClick={() => setAsiste(false)}>
             <IcoCorazon />
-            No podremos asistir
+            {uno ? "No podré asistir" : "No podremos asistir"}
           </button>
         </div>
       </fieldset>
 
       {asiste && (
         <>
+          {/* Con un solo lugar no hace falta preguntar cuántos ni los nombres. */}
+          {!uno && (
           <fieldset className="formulario__grupo">
             <legend className="formulario__etq formulario__etq--fila">
               <span>¿Cuántos asistirán?</span>
@@ -148,7 +166,9 @@ export function Rsvp({ id, nombre, cupos, respuesta, fechaLimite, whatsapp }: Pr
               ))}
             </div>
           </fieldset>
+          )}
 
+          {!uno && (
           <div className="formulario__campo">
             <label className="formulario__etq" htmlFor="rsvp-nombres">
               Nombres de quienes asisten
@@ -163,6 +183,7 @@ export function Rsvp({ id, nombre, cupos, respuesta, fechaLimite, whatsapp }: Pr
               autoComplete="off"
             />
           </div>
+          )}
 
           <div className="formulario__doble">
             <div className="formulario__campo">

@@ -54,6 +54,8 @@ Las invitaciones y sus respuestas se guardan en **Upstash Redis** (gratis) media
 En `/admin`, con contraseña:
 
 - **Nueva invitación:** nombre (así aparece en el sobre), cupos y WhatsApp opcional. Se crea el link personal y se copia.
+- **Importar lista:** crea muchas invitaciones de una vez. Se pega una invitación por línea (`nombre, cupos` y WhatsApp
+  opcional); sirve copiar las columnas directamente desde Excel. Los nombres que ya existen no se repiten.
 - Por invitación: **Copiar link**, **WhatsApp** (abre WhatsApp con el mensaje, el día, los lugares y el link listos), **Editar** y **Borrar**.
 - **Confirmar / Cambiar:** los novios registran la asistencia de una familia que les confirmó por otro medio
   (asisten con cuántas personas, no asisten, o volver a "sin responder"). En la lista aparece "por ustedes".

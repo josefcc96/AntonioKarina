@@ -3,7 +3,10 @@
 import { useEffect, useState } from "react";
 import { IcoCheck } from "./Iconos";
 
-/** En el celular: botón fijo "Confirmar asistencia" después de la portada; se oculta al llegar al formulario. */
+/**
+ * En el celular: botón fijo "Confirmar asistencia" después de la portada; se oculta al llegar al formulario.
+ * En web no se ve, pero marca <html data-paso-portada> para que el botón del menú aparezca tras la portada.
+ */
 export function BotonFlotante() {
   const [visible, setVisible] = useState(false);
 
@@ -14,7 +17,11 @@ export function BotonFlotante() {
     if (!portada || !rsvp) return;
     let pasoPortada = false;
     const enFormulario = new Set<Element>();
-    const actualizar = () => setVisible(pasoPortada && enFormulario.size === 0);
+    const actualizar = () => {
+      setVisible(pasoPortada && enFormulario.size === 0);
+      // En web, el "Confirmar asistencia" del menú aparece solo después de la portada.
+      document.documentElement.toggleAttribute("data-paso-portada", pasoPortada);
+    };
 
     const obsPortada = new IntersectionObserver(([e]) => {
       pasoPortada = !e.isIntersecting && e.boundingClientRect.top < 0;

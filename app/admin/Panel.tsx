@@ -3,7 +3,14 @@
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { Invitacion } from "@/lib/almacen";
-import { borrarInvitacion, crearInvitacion, editarInvitacion, marcarAsistencia, type Asistencia } from "./acciones";
+import {
+  borrarInvitacion,
+  crearInvitacion,
+  editarInvitacion,
+  importarInvitaciones,
+  marcarAsistencia,
+  type Asistencia,
+} from "./acciones";
 import s from "./admin.module.css";
 
 type Filtro = "todas" | "si" | "no" | "pendientes";
@@ -45,14 +52,16 @@ export function Panel({ invitaciones, origen, novios, detalles }: Props) {
   const [copiado, setCopiado] = useState<string | null>(null);
   const [editando, setEditando] = useState<Invitacion | "nueva" | null>(null);
   const [confirmando, setConfirmando] = useState<Invitacion | null>(null);
+  const [importando, setImportando] = useState(false);
+  const [avisoImportar, setAvisoImportar] = useState("");
   const [pendiente, iniciar] = useTransition();
   const [borrando, setBorrando] = useState<string | null>(null);
 
   const link = (id: string) => `${origen}/i/${id}`;
   const mensaje = (inv: Invitacion) =>
-    `Hola ${inv.nombre} 💌 Con mucho cariño les compartimos la invitación a nuestra boda.\n\n${detalles}\n\nHemos reservado ${inv.cupos} ${
-      inv.cupos === 1 ? "lugar" : "lugares"
-    } para ustedes. Ábranla y confirmen aquí: ${link(inv.id)}\n\n${novios}`;
+    inv.cupos === 1
+      ? `Hola ${inv.nombre} 💌 Con mucho cariño te compartimos la invitación a nuestra boda.\n\n${detalles}\n\nHemos reservado 1 lugar para ti. Ábrela y confirma aquí: ${link(inv.id)}\n\n${novios}`
+      : `Hola ${inv.nombre} 💌 Con mucho cariño les compartimos la invitación a nuestra boda.\n\n${detalles}\n\nHemos reservado ${inv.cupos} lugares para ustedes. Ábranla y confirmen aquí: ${link(inv.id)}\n\n${novios}`;
   const wa = (inv: Invitacion) =>
     `https://wa.me/${waNumero(inv.telefono)}?text=${encodeURIComponent(mensaje(inv))}`;
 
@@ -102,6 +111,9 @@ export function Panel({ invitaciones, origen, novios, detalles }: Props) {
   return (
     <>
       <div className={s.barraNueva}>
+        <button type="button" className={s.botonSec} onClick={() => setImportando(true)}>
+          Importar lista
+        </button>
         <button type="button" className={s.botonPrincipal} onClick={() => setEditando("nueva")}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <path d="M12 5v14M5 12h14" />
@@ -109,6 +121,12 @@ export function Panel({ invitaciones, origen, novios, detalles }: Props) {
           Nueva invitación
         </button>
       </div>
+
+      {avisoImportar && (
+        <p className={s.avisoOk} role="status">
+          {avisoImportar}
+        </p>
+      )}
 
       <section className={s.totales} aria-label="Resumen">
         <div className={s.total}>
@@ -245,6 +263,17 @@ export function Panel({ invitaciones, origen, novios, detalles }: Props) {
             );
           })}
         </ul>
+      )}
+
+      {importando && (
+        <DialogoImportar
+          onCerrar={() => setImportando(false)}
+          onListo={(texto) => {
+            setAvisoImportar(texto);
+            router.refresh();
+            setImportando(false);
+          }}
+        />
       )}
 
       {confirmando && (
@@ -524,6 +553,117 @@ function DialogoAsistencia({
         <div className={s.dialogoAcciones}>
           <button type="submit" className={s.botonPrincipal} disabled={guardando}>
             {guardando ? "Guardando…" : "Guardar"}
+          </button>
+          <button type="button" className={s.botonSec} onClick={onCerrar}>
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+type Linea = { nombre: string; cupos: number; telefono: string; error?: string };
+
+/** Convierte el texto pegado (una invitación por línea: nombre, cupos y WhatsApp opcional) en una lista. */
+function leerLista(texto: string): Linea[] {
+  return texto
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l): Linea => {
+      // Desde Excel las columnas llegan separadas por tabulaciones; también se aceptan ; y ,
+      const partes = l.split(/\t|;|,/).map((x) => x.trim());
+      const nombre = (partes[0] ?? "").replace(/\s+/g, " ");
+      const cupos = Number((partes[1] ?? "").replace(/[^\d]/g, ""));
+      const telefono = (partes[2] ?? "").replace(/[^\d+ ]/g, "").trim();
+      if (/^nombres?$/i.test(nombre)) return { nombre, cupos: 0, telefono, error: "encabezado" };
+      if (nombre.length < 2) return { nombre: l, cupos, telefono, error: "falta el nombre" };
+      if (!Number.isInteger(cupos) || cupos < 1 || cupos > MAX_CUPOS)
+        return { nombre, cupos, telefono, error: `cupos de 1 a ${MAX_CUPOS}` };
+      return { nombre, cupos, telefono };
+    })
+    .filter((l) => l.error !== "encabezado");
+}
+
+/** Crea muchas invitaciones de una vez pegando una lista (por ejemplo, dos columnas copiadas de Excel). */
+function DialogoImportar({ onCerrar, onListo }: { onCerrar: () => void; onListo: (aviso: string) => void }) {
+  const [texto, setTexto] = useState("");
+  const [error, setError] = useState("");
+  const [guardando, iniciar] = useTransition();
+
+  const lineas = useMemo(() => leerLista(texto), [texto]);
+  const malas = lineas.filter((l) => l.error);
+  const buenas = lineas.filter((l) => !l.error);
+  const cupos = buenas.reduce((n, l) => n + l.cupos, 0);
+
+  const importar = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    iniciar(async () => {
+      const r = await importarInvitaciones(buenas.map(({ nombre, cupos, telefono }) => ({ nombre, cupos, telefono })));
+      if (!r.ok) return setError(r.error);
+      const partes = [`Se crearon ${r.creadas} ${r.creadas === 1 ? "invitación" : "invitaciones"}.`];
+      if (r.repetidas.length) partes.push(`Ya existían y no se repitieron: ${r.repetidas.join(", ")}.`);
+      onListo(partes.join(" "));
+    });
+  };
+
+  return (
+    <div className={s.fondoDialogo} onClick={onCerrar}>
+      <form
+        className={s.dialogo}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-importar"
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={importar}
+        onKeyDown={(e) => e.key === "Escape" && onCerrar()}
+      >
+        <h2 id="titulo-importar" className={s.tituloDialogo}>
+          Importar lista
+        </h2>
+        <p className={s.ayuda}>
+          Una invitación por línea: <strong>nombre, cupos</strong> y, si quieres, el WhatsApp. Puedes copiar las columnas
+          directamente desde Excel y pegarlas aquí.
+        </p>
+
+        <label className={s.etiqueta} htmlFor="i-lista">
+          Lista de invitaciones
+        </label>
+        <textarea
+          id="i-lista"
+          className={`${s.campo} ${s.areaLista}`}
+          value={texto}
+          onChange={(e) => setTexto(e.target.value)}
+          placeholder={"Familia Herrera, 4\nLuis y Ana, 2, 300 123 4567\nOscar Arévalo, 1"}
+          spellCheck={false}
+          autoFocus
+        />
+
+        {lineas.length > 0 && (
+          <p className={s.ayuda} aria-live="polite">
+            <strong>
+              {buenas.length} {buenas.length === 1 ? "invitación" : "invitaciones"}
+            </strong>{" "}
+            · {cupos} {cupos === 1 ? "cupo" : "cupos"} en total
+          </p>
+        )}
+        {malas.length > 0 && (
+          <p className={s.error}>
+            {malas.length === 1 ? "Hay 1 línea que no se va a importar" : `Hay ${malas.length} líneas que no se van a importar`}:{" "}
+            {malas
+              .slice(0, 5)
+              .map((l) => `“${l.nombre.slice(0, 24)}” (${l.error})`)
+              .join(", ")}
+            {malas.length > 5 ? "…" : ""}
+          </p>
+        )}
+        {error && <p className={s.error}>{error}</p>}
+
+        <div className={s.dialogoAcciones}>
+          <button type="submit" className={s.botonPrincipal} disabled={guardando || buenas.length === 0}>
+            {guardando ? "Creando…" : buenas.length ? `Crear ${buenas.length}` : "Crear invitaciones"}
           </button>
           <button type="button" className={s.botonSec} onClick={onCerrar}>
             Cancelar

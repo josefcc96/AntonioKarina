@@ -64,7 +64,7 @@ export function Sobre({ para, cupos, iniciales, pie }: Props) {
         {cupos && (
           <span className="pastilla">
             <IcoPersonas size={18} />
-            Hemos reservado <strong>{cupos === 1 ? "1 lugar" : `${cupos} lugares`}</strong> para ustedes
+            Hemos reservado <strong>{cupos === 1 ? "1 lugar" : `${cupos} lugares`}</strong> para {cupos === 1 ? "ti" : "ustedes"}
           </span>
         )}
         <p className="versal intro__hint">Toca el sello para abrir</p>

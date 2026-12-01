@@ -283,7 +283,32 @@
 .barraNueva {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
   margin: -8px 0 18px;
+}
+
+.barraNueva .botonSec {
+  height: 44px;
+}
+
+.avisoOk {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--a-si);
+  background: var(--a-si-fondo);
+  color: var(--a-si);
+  font-size: 15px;
+}
+
+.areaLista {
+  height: auto;
+  min-height: 260px;
+  padding: 10px 12px;
+  line-height: 1.5;
+  resize: vertical;
+  white-space: pre;
+  overflow: auto;
 }
 
 .botonPrincipal {

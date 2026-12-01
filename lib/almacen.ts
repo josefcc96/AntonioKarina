@@ -107,6 +107,24 @@ export async function crear(nombre: string, cupos: number, telefono: string): Pr
   return inv;
 }
 
+/** Crea varias invitaciones en una sola escritura (para importar una lista). */
+export async function crearVarias(lista: { nombre: string; cupos: number; telefono: string }[]): Promise<Invitacion[]> {
+  const ahora = Date.now();
+  const usados = new Set<string>();
+  const nuevas = lista.map((d, i): Invitacion => {
+    let id = nuevoId(d.nombre);
+    while (usados.has(id)) id = nuevoId(d.nombre);
+    usados.add(id);
+    // Un milisegundo de diferencia para que la lista conserve el orden en que venía.
+    return { id, ...d, creada: new Date(ahora - i).toISOString(), respuesta: null };
+  });
+  if (nuevas.length === 0) return [];
+  const d = db();
+  if (d) await d.hset(CLAVE, Object.fromEntries(nuevas.map((inv) => [inv.id, inv])));
+  else for (const inv of nuevas) memoria.set(inv.id, inv);
+  return nuevas;
+}
+
 export async function actualizar(id: string, cambios: Partial<Pick<Invitacion, "nombre" | "cupos" | "telefono">>) {
   const inv = await obtener(id);
   if (!inv) return null;

@@ -1634,6 +1634,18 @@ html[data-tema="oscuro"] .tema__a-claro {
     gap: 12px;
   }
 
+  /* "Confirmar asistencia" no se muestra al inicio: aparece al pasar la portada. */
+  .barra__confirmar {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s;
+  }
+
+  html[data-paso-portada] .barra__confirmar {
+    opacity: 1;
+    visibility: visible;
+  }
+
   .barra__marca {
     font-family: var(--f-fecha-stack);
     font-size: 30px;

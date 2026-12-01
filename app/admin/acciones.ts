@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { actualizar, borrar, crear, MAX_CUPOS, obtener, responder, type Invitacion } from "@/lib/almacen";
+import { actualizar, borrar, crear, crearVarias, listar, MAX_CUPOS, obtener, responder, type Invitacion } from "@/lib/almacen";
 import { COOKIE_ADMIN, contrasenaValida, esAdmin, tokenAdmin } from "@/lib/auth";
 
 export async function entrar(formData: FormData) {
@@ -108,4 +108,41 @@ export async function marcarAsistencia(id: string, a: Asistencia): Promise<Resul
   if (!invitacion) return { ok: false, error: "Esa invitación ya no existe." };
   revalidatePath("/admin");
   return { ok: true, invitacion };
+}
+
+export type ResultadoImportar =
+  | { ok: true; creadas: number; repetidas: string[] }
+  | { ok: false; error: string };
+
+/** Crea muchas invitaciones de una vez (lista pegada desde Excel). Las que ya existen con el mismo nombre se saltan. */
+export async function importarInvitaciones(lista: Datos[]): Promise<ResultadoImportar> {
+  if (!(await esAdmin())) return { ok: false, error: "Tu sesión terminó. Vuelve a entrar." };
+  if (!Array.isArray(lista) || lista.length === 0) return { ok: false, error: "La lista está vacía." };
+  if (lista.length > 300) return { ok: false, error: "Máximo 300 invitaciones por importación." };
+
+  const clave = (n: string) => n.trim().replace(/\s+/g, " ").toLowerCase();
+  const validas: Datos[] = [];
+  for (const [i, d] of lista.entries()) {
+    const v = validar(d);
+    if (typeof v === "string") return { ok: false, error: `Línea ${i + 1} (${String(d?.nombre ?? "").slice(0, 30)}): ${v}` };
+    validas.push(v);
+  }
+  try {
+    const existentes = new Set((await listar()).map((i) => clave(i.nombre)));
+    const repetidas: string[] = [];
+    const nuevas = validas.filter((d) => {
+      const k = clave(d.nombre);
+      if (existentes.has(k)) {
+        repetidas.push(d.nombre);
+        return false;
+      }
+      existentes.add(k);
+      return true;
+    });
+    const creadas = await crearVarias(nuevas);
+    revalidatePath("/admin");
+    return { ok: true, creadas: creadas.length, repetidas };
+  } catch {
+    return { ok: false, error: "No se pudo guardar. Revisa la conexión con la base de datos." };
+  }
 }

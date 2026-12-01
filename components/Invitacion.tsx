@@ -79,7 +79,8 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
         </nav>
         <div className="barra__fin">
           <BotonTema />
-          <a href="#rsvp" className="boton boton--oliva">
+          {/* Aparece después de pasar la portada (lo controla BotonFlotante). */}
+          <a href="#rsvp" className="boton boton--oliva barra__confirmar">
             Confirmar asistencia
           </a>
         </div>
@@ -145,9 +146,6 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
               <CuentaRegresiva fechaISO={boda.fechaISO} />
             </div>
             <div className="botones">
-              <a href="#rsvp" className="boton boton--oliva boton--grande">
-                Confirmar asistencia
-              </a>
               <a href="/calendario.ics" className="boton boton--linea boton--grande">
                 <IcoCalendario size={18} />
                 Agregar al calendario
@@ -330,11 +328,11 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
               <div className="rsvp__saludo">
                 {inv ? (
                   <>
-                    <p className="versal">Querida</p>
+                    <p className="versal">Con cariño para</p>
                     <p className="rsvp__para">{inv.nombre}</p>
                     <span className="separador" />
                     <p className="rsvp__cupos-texto">
-                      Hemos reservado <strong>{lugares(inv.cupos)}</strong> para ustedes en nuestra boda
+                      Hemos reservado <strong>{lugares(inv.cupos)}</strong> para {inv.cupos === 1 ? "ti" : "ustedes"} en nuestra boda
                     </p>
                     <span className="rsvp__puntos">
                       {Array.from({ length: Math.min(inv.cupos, 12) }, (_, i) => (
