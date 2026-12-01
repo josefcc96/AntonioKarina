@@ -14,6 +14,7 @@ Cada familia recibe un **link personal con sus cupos** (ej. `/i/familia-herrera-
 5. Código de vestimenta, paleta y "Para tener en cuenta"
 6. Regalos (lluvia de sobres)
 7. Confirmación: con el link personal, la familia elige cuántos asisten (hasta sus cupos), nombres, restricciones y canción
+   (en celular, el botón "Confirmar asistencia" flota durante toda la página y se aparta al llegar al formulario)
 8. Cuenta regresiva
 
 La página general (`/`, sin link personal) muestra todo y, en la confirmación, pide abrir el link personal.

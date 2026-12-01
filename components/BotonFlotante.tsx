@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { IcoCheck } from "./Iconos";
 
 /**
- * En el celular: botón fijo "Confirmar asistencia" después de la portada; se oculta al llegar al formulario.
+ * En el celular: botón fijo "Confirmar asistencia" durante toda la página; solo se aparta
+ * mientras el formulario está en pantalla, para no tapar sus campos ni "Enviar respuesta".
  * En web no se ve, pero marca <html data-paso-portada> para que el botón del menú aparezca tras la portada.
  */
 export function BotonFlotante() {
@@ -13,33 +14,22 @@ export function BotonFlotante() {
   useEffect(() => {
     const portada = document.getElementById("inicio");
     const rsvp = document.getElementById("rsvp");
-    const cuenta = document.getElementById("cuenta");
     if (!portada || !rsvp) return;
-    let pasoPortada = false;
-    const enFormulario = new Set<Element>();
-    const actualizar = () => {
-      setVisible(pasoPortada && enFormulario.size === 0);
-      // En web, el "Confirmar asistencia" del menú aparece solo después de la portada.
-      document.documentElement.toggleAttribute("data-paso-portada", pasoPortada);
-    };
 
+    // En web, el "Confirmar asistencia" del menú aparece solo después de la portada.
     const obsPortada = new IntersectionObserver(([e]) => {
-      pasoPortada = !e.isIntersecting && e.boundingClientRect.top < 0;
-      actualizar();
+      const pasoPortada = !e.isIntersecting && e.boundingClientRect.top < 0;
+      document.documentElement.toggleAttribute("data-paso-portada", pasoPortada);
     });
-    const obsFin = new IntersectionObserver((entradas) => {
-      for (const e of entradas) {
-        if (e.isIntersecting) enFormulario.add(e.target);
-        else enFormulario.delete(e.target);
-      }
-      actualizar();
+    // El formulario cuenta como "en pantalla" cuando ya ocupa el tercio inferior, no apenas asoma.
+    const obsFormulario = new IntersectionObserver(([e]) => setVisible(!e.isIntersecting), {
+      rootMargin: "0px 0px -30% 0px",
     });
     obsPortada.observe(portada);
-    obsFin.observe(rsvp);
-    if (cuenta) obsFin.observe(cuenta);
+    obsFormulario.observe(rsvp);
     return () => {
       obsPortada.disconnect();
-      obsFin.disconnect();
+      obsFormulario.disconnect();
     };
   }, []);
 

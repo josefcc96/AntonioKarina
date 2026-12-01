@@ -224,12 +224,6 @@ button {
   background: rgba(0, 0, 0, 0.04);
 }
 
-.boton--linea-clara {
-  border-color: rgba(239, 235, 223, 0.7);
-  background: transparent;
-  color: var(--marfil);
-}
-
 .seccion {
   position: relative;
   padding: 56px 20px;

@@ -217,10 +217,6 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
                           <IcoPin />
                           Cómo llegar
                         </a>
-                        <a href="/calendario.ics" className={`boton ${e.oscura ? "boton--linea-clara" : "boton--linea"}`}>
-                          <IcoCalendario />
-                          Al calendario
-                        </a>
                       </div>
                     </div>
                   </article>
