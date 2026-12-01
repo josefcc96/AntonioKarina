@@ -189,8 +189,6 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
 
         {/* ---------- El gran día ---------- */}
         <section id="dia" className="seccion dia">
-          <Deco img="follaje" className="dia__follaje solo-web" />
-          <Deco img="lirios" className="dia__lirios solo-web" />
           <Aparecer>
             <header className="seccion__cabeza">
               <h2 className="titulo">El gran día</h2>
@@ -226,7 +224,7 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
                 </li>
               ))}
             </ol>
-            <div className="itinerario papel">
+            <div className="itinerario">
               <h3 className="itinerario__titulo">Itinerario</h3>
               <ol className="itinerario__lista">
                 {boda.itinerario.map((paso) => {
@@ -251,22 +249,22 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
 
         {/* ---------- Código de vestimenta ---------- */}
         <section id="vestimenta" className="seccion vestimenta">
-          <Deco img="lirios" className="vestimenta__lirios" />
-          <Deco img="follaje" className="vestimenta__follaje" />
-          <Aparecer className="vestimenta__tarjeta papel">
+          <Aparecer className="vestimenta__contenido">
             <div className="vestimenta__col">
-              <h2 className="titulo">Código de vestimenta</h2>
-              <p className="vestimenta__tipo">{boda.vestimenta.tipo}</p>
-              <div className="vestimenta__quien">
-                <div className="cajita">
-                  <span className="versal">Caballeros</span>
-                  <span>{boda.vestimenta.caballeros}</span>
+              <header className="seccion__cabeza">
+                <h2 className="titulo">Código de vestimenta</h2>
+                <p className="vestimenta__tipo">{boda.vestimenta.tipo}</p>
+              </header>
+              <dl className="vestimenta__quien">
+                <div>
+                  <dt className="versal">Caballeros</dt>
+                  <dd>{boda.vestimenta.caballeros}</dd>
                 </div>
-                <div className="cajita">
-                  <span className="versal">Damas</span>
-                  <span>{boda.vestimenta.damas}</span>
+                <div>
+                  <dt className="versal">Damas</dt>
+                  <dd>{boda.vestimenta.damas}</dd>
                 </div>
-              </div>
+              </dl>
               <p className="versal vestimenta__rotulo">Paleta sugerida</p>
               <ul className="paleta">
                 {boda.vestimenta.paleta.map((p) => (
@@ -306,8 +304,8 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
 
         {/* ---------- Regalos ---------- */}
         <section id="regalos" className="seccion regalos">
-          <Aparecer className="regalos__tarjeta papel">
-            <Deco img="lirios" className="regalos__lirios" />
+          <Deco img="lirios" className="regalos__lirios" />
+          <Aparecer className="regalos__contenido">
             <h2 className="titulo">Regalos</h2>
             <p className="regalos__mensaje">{boda.regalos.mensaje}</p>
             <span className="pastilla pastilla--oliva">
@@ -319,7 +317,6 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
 
         {/* ---------- Confirmación ---------- */}
         <section id="rsvp" className="seccion rsvp">
-          <Deco img="lirios" className="rsvp__lirios-fondo solo-web" />
           <div className="rsvp__grid">
             <div className="rsvp__arte solo-web" aria-hidden={!inv}>
               <Deco img="lirios" className="rsvp__lirios" />

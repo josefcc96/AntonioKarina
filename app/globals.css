@@ -19,7 +19,7 @@
   --f-guion-stack: var(--f-guion), "Corinthia", cursive;
   --f-fecha-stack: var(--f-fecha), "Pinyon Script", cursive;
   --sombra-papel: 0 2px 6px rgba(0, 0, 0, 0.1), 0 14px 30px rgba(0, 0, 0, 0.14);
-  --ancho: 1160px;
+  --ancho: 1120px;
 }
 
 *,
@@ -669,31 +669,7 @@ button {
 
 .linea-tiempo__item {
   --alto-mapa: 150px;
-  --punto: calc(var(--alto-mapa) + 22px);
   position: relative;
-  padding-left: 34px;
-}
-
-.linea-tiempo__item::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: var(--punto);
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--oliva);
-  box-shadow: 0 0 0 4px var(--fondo);
-}
-
-.linea-tiempo__item:first-child::after {
-  content: "";
-  position: absolute;
-  left: 8px;
-  top: calc(var(--punto) + 24px);
-  bottom: calc(-22px - var(--punto) + 6px);
-  width: 2px;
-  background: var(--salvia);
 }
 
 .momento {
@@ -773,8 +749,7 @@ button {
 /* ---------- Itinerario ---------- */
 
 .itinerario {
-  margin-top: 30px;
-  padding: 26px 22px 24px;
+  margin-top: 44px;
 }
 
 .itinerario__titulo {
@@ -783,7 +758,6 @@ button {
   font-weight: 400;
   font-size: 50px;
   line-height: 0.9;
-  text-align: center;
 }
 
 .itinerario__lista {
@@ -819,7 +793,6 @@ button {
   border-radius: 50%;
   background: var(--oliva);
   color: var(--marfil);
-  box-shadow: 0 0 0 4px var(--papel);
 }
 
 .itinerario__hora {
@@ -841,76 +814,64 @@ button {
   color: var(--tinta-suave);
 }
 
-/* ---------- Código de vestimenta ---------- */
+/* ---------- Código de vestimenta (sin tarjeta) ---------- */
 
-.vestimenta {
-  padding-top: 84px;
-  padding-bottom: 28px;
-}
-
-/* El PNG de lirios termina en un corte recto: se desvanece abajo para que no se note. */
-.vestimenta__lirios,
-.regalos__lirios {
-  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 92%);
-  mask-image: linear-gradient(to bottom, #000 62%, transparent 92%);
-}
-
-.vestimenta__lirios {
-  right: 30px;
-  top: 0;
-  width: 120px;
-}
-
-.vestimenta__follaje {
-  right: -30px;
-  top: 30px;
-  width: 120px;
-}
-
-.vestimenta__tarjeta {
+.vestimenta__contenido {
   position: relative;
-  max-width: 440px;
+  max-width: 480px;
   margin: 0 auto;
-  padding: 30px 22px 26px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  text-align: center;
+  gap: 28px;
 }
 
 .vestimenta__col {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 14px;
+  gap: 18px;
+}
+
+.vestimenta .seccion__cabeza {
+  margin-bottom: 0;
 }
 
 .vestimenta .titulo {
-  font-size: 54px;
+  font-size: 56px;
 }
 
 .vestimenta__tipo {
-  font-size: 18px;
-  font-weight: 700;
+  margin-top: 8px;
+  font-size: 17px;
+  font-weight: 500;
   letter-spacing: 0.3em;
   text-transform: uppercase;
+  color: var(--tinta-media);
 }
 
+/* Caballeros | Damas: dos columnas separadas por una línea fina. */
 .vestimenta__quien {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  width: 100%;
+  margin: 0;
+  border-top: 1px solid var(--borde);
+  border-bottom: 1px solid var(--borde);
 }
 
-.cajita {
+.vestimenta__quien > div {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 12px;
-  border: 1px solid var(--borde);
-  border-radius: 4px;
-  text-align: left;
+  gap: 3px;
+  padding: 14px 16px 14px 0;
+}
+
+.vestimenta__quien > div + div {
+  padding-left: 16px;
+  border-left: 1px solid var(--borde);
+}
+
+.vestimenta__quien dd {
+  margin: 0;
+  font-size: 17px;
 }
 
 .vestimenta__rotulo {
@@ -918,10 +879,8 @@ button {
 }
 
 .paleta {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  width: 100%;
+  display: flex;
+  gap: 20px;
 }
 
 .paleta li {
@@ -1018,19 +977,17 @@ button {
 .consejos {
   display: flex;
   flex-direction: column;
-  gap: 8px;
   width: 100%;
+  border-top: 1px solid var(--borde);
 }
 
 .consejos li {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 4px;
-  background: #dfe3d4;
-  font-size: 15px;
-  text-align: left;
+  gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--borde);
+  font-size: 16px;
 }
 
 .consejos svg {
@@ -1038,18 +995,12 @@ button {
   color: var(--oliva-oscuro);
 }
 
-/* ---------- Regalos ---------- */
+/* ---------- Regalos (sin tarjeta) ---------- */
 
-.regalos {
-  padding-top: 44px;
-  padding-bottom: 28px;
-}
-
-.regalos__tarjeta {
+.regalos__contenido {
   position: relative;
-  max-width: 440px;
+  max-width: 480px;
   margin: 0 auto;
-  padding: 34px 26px 30px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1057,14 +1008,18 @@ button {
   text-align: center;
 }
 
+/* Lirios que entran inclinados desde el borde derecho de la pantalla (los tallos quedan fuera). */
 .regalos__lirios {
-  right: -26px;
-  top: -40px;
-  width: 92px;
+  right: -34px;
+  top: 0;
+  width: 104px;
+  transform-origin: bottom right;
+  transform: rotate(-24deg);
 }
 
 .regalos__mensaje {
   max-width: 340px;
+  text-wrap: balance;
   font-size: 17px;
   line-height: 1.55;
   color: var(--tinta-media);
@@ -1073,7 +1028,7 @@ button {
 /* ---------- Confirmación ---------- */
 
 .rsvp {
-  padding-top: 28px;
+  padding-top: 20px;
 }
 
 .rsvp__grid {
@@ -1612,7 +1567,7 @@ button {
     align-items: center;
     justify-content: space-between;
     height: 76px;
-    padding: 0 56px;
+    padding: 0 max(40px, calc((100% - var(--ancho)) / 2));
     background: rgba(230, 228, 220, 0.86);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -1647,7 +1602,8 @@ button {
 
   /* Portada: composición a la izquierda, tarjeta de datos a la derecha */
   .portada {
-    max-width: var(--ancho);
+    /* El relleno lateral va por dentro: así el contenido mide lo mismo que en las demás secciones. */
+    max-width: calc(var(--ancho) + 80px);
     min-height: calc(100vh - 76px);
     padding: 30px 40px 60px;
     display: grid;
@@ -1797,10 +1753,13 @@ button {
   }
 
   /* Historia */
+  /* En web cuelga desde el borde izquierdo, sobre el título (el tallo queda fuera de la pantalla). */
   .historia__follaje {
-    right: -40px;
-    top: 40px;
-    width: 240px;
+    left: -44px;
+    right: auto;
+    top: 96px;
+    width: 200px;
+    transform: none;
   }
 
   .historia__contenido {
@@ -1847,31 +1806,19 @@ button {
   }
 
   .polaroid--2 {
-    left: 270px;
+    left: 236px;
     right: auto;
     top: 70px;
   }
 
   .polaroid--3 {
-    left: 110px;
+    left: 96px;
     top: 330px;
   }
 
   /* El gran día */
-  .dia__follaje {
-    left: -30px;
-    top: 40px;
-    width: 200px;
-  }
-
-  .dia__lirios {
-    right: -50px;
-    bottom: -70px;
-    width: 270px;
-  }
-
   .dia > .aparecer {
-    max-width: 1060px;
+    max-width: var(--ancho);
   }
 
   .dia .seccion__cabeza {
@@ -1887,25 +1834,31 @@ button {
   }
 
   .linea-tiempo__item {
-    --alto-mapa: 230px;
-    padding-left: 0;
+    --alto-mapa: 240px;
   }
 
+  /* Puntos unidos por una línea sobre las dos tarjetas. */
   .linea-tiempo__item::before {
+    content: "";
+    position: absolute;
     left: 50%;
     top: -52px;
     width: 22px;
     height: 22px;
     margin-left: -11px;
+    border-radius: 50%;
+    background: var(--oliva);
     box-shadow: 0 0 0 5px var(--fondo);
   }
 
   .linea-tiempo__item:first-child::after {
+    content: "";
+    position: absolute;
     left: 50%;
     top: -42px;
-    bottom: auto;
     width: calc(100% + 28px);
     height: 2px;
+    background: var(--salvia);
   }
 
   .momento {
@@ -1946,13 +1899,13 @@ button {
 
   /* Itinerario: línea horizontal con los 7 momentos */
   .itinerario {
-    margin-top: 40px;
-    padding: 36px 32px 34px;
+    margin-top: 80px;
   }
 
   .itinerario__titulo {
-    font-size: 64px;
-    margin-bottom: 28px;
+    font-size: 72px;
+    margin-bottom: 34px;
+    text-align: center;
   }
 
   .itinerario__lista {
@@ -1993,52 +1946,45 @@ button {
     font-size: 15px;
   }
 
-  /* Vestimenta */
-  .vestimenta {
-    padding-top: 110px;
-  }
-
-  .vestimenta__lirios {
-    right: calc(50% - 530px - 40px);
-    top: 8px;
-    width: 160px;
-  }
-
-  .vestimenta__follaje {
-    right: calc(50% - 530px - 100px);
-    top: 50px;
-    width: 150px;
-  }
-
-  .vestimenta__tarjeta {
-    max-width: 1060px;
+  /* Vestimenta: dos columnas abiertas */
+  .vestimenta__contenido {
+    max-width: var(--ancho);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 56px;
-    padding: 48px 56px;
-    text-align: left;
+    gap: 72px;
+    align-items: start;
   }
 
   .vestimenta__col {
-    align-items: stretch;
-    gap: 16px;
+    gap: 22px;
   }
 
   .vestimenta__col:last-child {
-    padding-top: 8px;
+    padding-top: 18px;
   }
 
   .vestimenta .titulo {
-    font-size: 76px;
+    font-size: 84px;
   }
 
   .vestimenta__tipo {
-    font-size: 22px;
+    font-size: 20px;
   }
 
-  .cajita {
-    padding: 16px;
-    font-size: 18px;
+  .vestimenta__quien > div {
+    padding: 18px 20px 18px 0;
+  }
+
+  .vestimenta__quien > div + div {
+    padding-left: 20px;
+  }
+
+  .vestimenta__quien dd {
+    font-size: 19px;
+  }
+
+  .paleta {
+    gap: 30px;
   }
 
   .paleta__color {
@@ -2061,37 +2007,32 @@ button {
   }
 
   .consejos li {
-    padding: 16px 18px;
-    font-size: 17px;
+    padding: 16px 0;
+    font-size: 18px;
   }
 
 
   /* Regalos */
-  .regalos__tarjeta {
-    max-width: 640px;
-    padding: 52px 56px 46px;
+  .regalos__contenido {
+    max-width: var(--ancho);
+    gap: 18px;
   }
 
   .regalos__mensaje {
-    max-width: 460px;
-    font-size: 19px;
+    max-width: 520px;
+    font-size: 20px;
   }
 
   .regalos__lirios {
-    right: -50px;
-    top: -60px;
-    width: 140px;
+    right: -70px;
+    top: 30px;
+    width: 250px;
+    transform: rotate(-22deg);
   }
 
   /* Confirmación */
   .rsvp {
     padding-top: 60px;
-  }
-
-  .rsvp__lirios-fondo {
-    left: -50px;
-    bottom: -80px;
-    width: 300px;
   }
 
   .rsvp__grid {
@@ -2278,11 +2219,22 @@ button {
   .portada__fecha-grande {
     font-size: 46px;
   }
+  .historia__follaje {
+    left: -40px;
+    top: 36px;
+    width: 150px;
+  }
+  .vestimenta .titulo {
+    font-size: 68px;
+  }
+  .vestimenta__contenido {
+    gap: 48px;
+  }
   .polaroid {
     width: 230px;
   }
   .polaroid--2 {
-    left: 220px;
+    left: 200px;
   }
   .polaroid--3 {
     left: 90px;
@@ -2456,10 +2408,6 @@ button {
   .paleta__color,
   .reservado__color--blanco {
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
-  }
-
-  .consejos li {
-    background: #323628;
   }
 
   /* Formulario de confirmación */
