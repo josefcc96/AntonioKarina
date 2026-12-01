@@ -27,7 +27,7 @@ historia, vestimenta y consejos, regalos, fecha límite, WhatsApp opcional, foto
 - **Fotos:** copia las imágenes a `public/fotos/` y pon la ruta en `fotos` (ej. `"/fotos/foto1.jpg"`).
 - **Imágenes del diseño** (en `public/`): `lirios.webp`, `follaje.webp`, `ovalo.webp`, `textura.webp`
   y `lirios_fondo.webp` (forro de los sobres y fondo de la cuenta regresiva). Reemplázalas con el mismo nombre para cambiarlas.
-- **Música:** copia un `.mp3` a `public/musica/cancion.mp3`.
+- **Música:** suena al abrir el sobre desde YouTube, sin mostrar el video (`musicaYoutube` en `config/boda.ts`, hoy "Que Suerte Tenerte" de Fonseca). Para usar un `.mp3` propio, pon `musicaYoutube: null` y la ruta en `musica`.
 - **WhatsApp (opcional):** si pones un número en `rsvp.whatsapp` (ej. `"573001234567"`), tras confirmar aparece un botón para avisar también por WhatsApp.
 
 ## Desarrollo local

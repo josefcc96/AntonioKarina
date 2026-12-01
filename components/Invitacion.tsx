@@ -74,7 +74,7 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
   ];
 
   return (
-    <MusicaProvider src={boda.musica}>
+    <MusicaProvider src={boda.musica} youtube={boda.musicaYoutube}>
       <Sobre
         para={inv?.nombre ?? null}
         cupos={inv?.cupos ?? null}

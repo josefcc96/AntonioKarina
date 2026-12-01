@@ -103,8 +103,13 @@ export const boda = {
   ] as { src: string; pie: string; enfoque?: string }[],
 
 
-  /** Canción de fondo: copia un .mp3 a /public/musica/cancion.mp3 (o cambia la ruta). */
-  musica: "/musica/cancion.mp3",
+  /**
+   * Canción de fondo: suena al abrir el sobre.
+   * `youtube` es el id del video (lo que va después de "watch?v="). Si se deja en null,
+   * se usa el archivo `musica` (copia un .mp3 a /public/musica/).
+   */
+  musicaYoutube: "7HfabBDl_-o" as string | null, // Fonseca - Que Suerte Tenerte
+  musica: null as string | null,
 };
 
 export type Boda = typeof boda;

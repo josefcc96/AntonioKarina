@@ -11,12 +11,126 @@ type MusicaCtx = {
 
 const Ctx = createContext<MusicaCtx | null>(null);
 
-export function MusicaProvider({ src, children }: { src: string; children: ReactNode }) {
-  const audio = useRef<HTMLAudioElement | null>(null);
-  const [sonando, setSonando] = useState(false);
-  const [disponible, setDisponible] = useState(true);
+/** Lo mínimo que usamos del reproductor de YouTube (IFrame Player API). */
+type YTPlayer = {
+  playVideo(): void;
+  pauseVideo(): void;
+  seekTo(s: number, permitir: boolean): void;
+  unMute(): void;
+  setVolume(v: number): void;
+  getPlayerState(): number;
+};
+type YTNamespace = {
+  Player: new (
+    el: HTMLElement,
+    opciones: {
+      videoId: string;
+      width: number;
+      height: number;
+      host?: string;
+      playerVars: Record<string, string | number>;
+      events: {
+        onReady?: () => void;
+        onStateChange?: (e: { data: number }) => void;
+        onError?: () => void;
+      };
+    },
+  ) => YTPlayer;
+};
+declare global {
+  interface Window {
+    YT?: YTNamespace;
+    onYouTubeIframeAPIReady?: () => void;
+  }
+}
 
+/** Carga una sola vez el script de la API de YouTube. */
+let cargaYT: Promise<YTNamespace> | null = null;
+function cargarYouTube(): Promise<YTNamespace> {
+  if (window.YT?.Player) return Promise.resolve(window.YT);
+  cargaYT ??= new Promise((resolver, rechazar) => {
+    const anterior = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      anterior?.();
+      if (window.YT) resolver(window.YT);
+    };
+    const s = document.createElement("script");
+    s.src = "https://www.youtube.com/iframe_api";
+    s.async = true;
+    s.onerror = () => rechazar(new Error("No cargó YouTube"));
+    document.head.appendChild(s);
+  });
+  return cargaYT;
+}
+
+type Props = {
+  /** Archivo .mp3 en /public (se usa si no hay video de YouTube). */
+  src: string | null;
+  /** Id del video de YouTube (lo que va después de "watch?v="). */
+  youtube: string | null;
+  children: ReactNode;
+};
+
+export function MusicaProvider({ src, youtube, children }: Props) {
+  const [sonando, setSonando] = useState(false);
+  const [disponible, setDisponible] = useState(Boolean(youtube || src));
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const yt = useRef<YTPlayer | null>(null);
+  const ytListo = useRef(false);
+  const pendiente = useRef(false);
+  const contenedor = useRef<HTMLDivElement>(null);
+
+  // ---- YouTube: el reproductor se prepara al cargar la página para que esté listo al abrir el sobre.
   useEffect(() => {
+    if (!youtube || !contenedor.current) return;
+    let cancelado = false;
+    const el = document.createElement("div");
+    contenedor.current.appendChild(el);
+    cargarYouTube()
+      .then((YT) => {
+        if (cancelado) return;
+        yt.current = new YT.Player(el, {
+          videoId: youtube,
+          width: 200,
+          height: 200,
+          host: "https://www.youtube-nocookie.com",
+          playerVars: { autoplay: 0, controls: 0, disablekb: 1, fs: 0, playsinline: 1, rel: 0, loop: 1, playlist: youtube },
+          events: {
+            onReady: () => {
+              ytListo.current = true;
+              if (pendiente.current) {
+                pendiente.current = false;
+                yt.current?.unMute();
+                yt.current?.setVolume(70);
+                yt.current?.playVideo();
+              }
+            },
+            onStateChange: (e) => {
+              // 1 = sonando, 2 = en pausa, 0 = terminó (vuelve a empezar).
+              if (e.data === 1) setSonando(true);
+              else if (e.data === 2) setSonando(false);
+              else if (e.data === 0) {
+                yt.current?.seekTo(0, true);
+                yt.current?.playVideo();
+              }
+            },
+            onError: () => {
+              setDisponible(false);
+              setSonando(false);
+            },
+          },
+        });
+      })
+      .catch(() => setDisponible(false));
+    return () => {
+      cancelado = true;
+      el.remove();
+    };
+  }, [youtube]);
+
+  // ---- MP3 propio (solo si no hay YouTube).
+  useEffect(() => {
+    if (youtube || !src) return;
     const a = new Audio(src);
     a.loop = true;
     a.preload = "none";
@@ -37,20 +151,39 @@ export function MusicaProvider({ src, children }: { src: string; children: React
       a.removeEventListener("pause", onPause);
       a.removeEventListener("error", onError);
     };
-  }, [src]);
+  }, [src, youtube]);
 
   const reproducir = useCallback(() => {
-    audio.current?.play().catch(() => setSonando(false));
-  }, []);
+    if (yt.current && ytListo.current) {
+      yt.current.unMute();
+      yt.current.setVolume(70);
+      yt.current.playVideo();
+    } else if (youtube) {
+      pendiente.current = true;
+    } else {
+      audio.current?.play().catch(() => setSonando(false));
+    }
+  }, [youtube]);
 
   const alternar = useCallback(() => {
+    if (youtube) {
+      if (!yt.current || !ytListo.current) return reproducir();
+      if (yt.current.getPlayerState() === 1) yt.current.pauseVideo();
+      else reproducir();
+      return;
+    }
     const a = audio.current;
     if (!a) return;
     if (a.paused) a.play().catch(() => setSonando(false));
     else a.pause();
-  }, []);
+  }, [youtube, reproducir]);
 
-  return <Ctx.Provider value={{ sonando, disponible, alternar, reproducir }}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider value={{ sonando, disponible, alternar, reproducir }}>
+      {children}
+      {youtube && <div ref={contenedor} className="reproductor-oculto" aria-hidden="true" />}
+    </Ctx.Provider>
+  );
 }
 
 export function useMusica() {

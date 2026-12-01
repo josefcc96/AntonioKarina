@@ -509,6 +509,18 @@ button {
   letter-spacing: 3px;
 }
 
+/* Reproductor de YouTube de la música de fondo: existe pero no se ve. */
+.reproductor-oculto {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 200px;
+  height: 200px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
 /* ---------- Cuenta regresiva ---------- */
 
 .cuenta {
