@@ -60,8 +60,8 @@ export function Panel({ invitaciones, origen, novios, detalles }: Props) {
   const link = (id: string) => `${origen}/i/${id}`;
   const mensaje = (inv: Invitacion) =>
     inv.cupos === 1
-      ? `Hola ${inv.nombre} 💌 Con mucho cariño te compartimos la invitación a nuestra boda.\n\n${detalles}\n\nHemos reservado 1 lugar para ti. Ábrela y confirma aquí: ${link(inv.id)}\n\n${novios}`
-      : `Hola ${inv.nombre} 💌 Con mucho cariño les compartimos la invitación a nuestra boda.\n\n${detalles}\n\nHemos reservado ${inv.cupos} lugares para ustedes. Ábranla y confirmen aquí: ${link(inv.id)}\n\n${novios}`;
+      ? `Hola ${inv.nombre}, con mucho cariño te compartimos la invitación a nuestra boda.\n\n${detalles}\n\nHemos reservado 1 lugar para ti. Ábrela y confirma aquí: ${link(inv.id)}\n\n${novios}`
+      : `Hola ${inv.nombre}, con mucho cariño les compartimos la invitación a nuestra boda.\n\n${detalles}\n\nHemos reservado ${inv.cupos} lugares para ustedes. Ábranla y confirmen aquí: ${link(inv.id)}\n\n${novios}`;
   const wa = (inv: Invitacion) =>
     `https://wa.me/${waNumero(inv.telefono)}?text=${encodeURIComponent(mensaje(inv))}`;
 
