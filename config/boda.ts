@@ -10,6 +10,8 @@ export const boda = {
 
   /** Fecha y hora de la ceremonia (hora de Colombia, UTC-5). Se usa para la cuenta regresiva. */
   fechaISO: "2026-12-27T16:30:00-05:00",
+  /** Fin de la celebración (para el evento del calendario). */
+  fechaFinISO: "2026-12-28T02:30:00-05:00",
   fechaTexto: "Diciembre 27 2026",
   lugar: "Mompox Bolívar, Colombia",
 
@@ -29,6 +31,17 @@ export const boda = {
     mapa: "https://maps.app.goo.gl/G4nH4ZXsgb1xeCCg7",
     coords: [9.2417278, -74.4249514] as [number, number],
   },
+
+  /** Itinerario de la noche (sección "El gran día"). */
+  itinerario: [
+    { hora: "4:30 PM", actividad: "Ceremonia religiosa", icono: "anillos" },
+    { hora: "7:00 PM", actividad: "Recepción", detalle: "Restaurante Ambrosía", icono: "copas" },
+    { hora: "7:30 PM", actividad: "Brindis", icono: "brindis" },
+    { hora: "8:00 PM", actividad: "Cena", icono: "cena" },
+    { hora: "9:30 PM", actividad: "Apertura del baile de los esposos", icono: "baile" },
+    { hora: "12:00 AM", actividad: "Hora loca", icono: "fiesta" },
+    { hora: "2:30 AM", actividad: "Fin de la celebración", icono: "luna" },
+  ] as { hora: string; actividad: string; detalle?: string; icono: "anillos" | "copas" | "brindis" | "cena" | "baile" | "fiesta" | "luna" }[],
 
   /**
    * Nuestra historia: dos o tres frases. Mientras quede en null, la sección se llama "Nosotros"

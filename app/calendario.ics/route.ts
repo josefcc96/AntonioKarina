@@ -3,7 +3,7 @@ import { boda } from "@/config/boda";
 /** Archivo de calendario (.ics) para "Agregar al calendario". Funciona en iPhone, Android y Outlook. */
 export function GET() {
   const inicio = new Date(boda.fechaISO);
-  const fin = new Date(inicio.getTime() + 9 * 60 * 60 * 1000);
+  const fin = new Date(boda.fechaFinISO);
   const utc = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const esc = (t: string) => t.replace(/[\\,;]/g, (c) => `\\${c}`).replace(/\n/g, "\\n");
 
@@ -21,7 +21,12 @@ export function GET() {
     `SUMMARY:${esc(`Boda de ${boda.novio} & ${boda.novia}`)}`,
     `LOCATION:${esc(`${boda.ceremonia.lugar}, ${boda.ceremonia.direccion}`)}`,
     `DESCRIPTION:${esc(
-      `Ceremonia ${boda.ceremonia.hora} en ${boda.ceremonia.lugar}: ${boda.ceremonia.mapa}\nRecepción ${boda.recepcion.hora} en ${boda.recepcion.lugar}: ${boda.recepcion.mapa}`,
+      [
+        ...boda.itinerario.map((i) => `${i.hora} · ${i.actividad}${i.detalle ? ` (${i.detalle})` : ""}`),
+        "",
+        `Iglesia: ${boda.ceremonia.mapa}`,
+        `Recepción: ${boda.recepcion.mapa}`,
+      ].join("\n"),
     )}`,
     "BEGIN:VALARM",
     "TRIGGER:-P1D",

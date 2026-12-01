@@ -7,6 +7,13 @@ import { CuentaRegresiva, DiasRestantes } from "./CuentaRegresiva";
 import { Deco } from "./Flores";
 import {
   IcoAbanico,
+  IcoAnillos,
+  IcoBaile,
+  IcoBrindis,
+  IcoCena,
+  IcoCopas,
+  IcoFiesta,
+  IcoLuna,
   IcoCalendario,
   IcoExterno,
   IcoFlecha,
@@ -44,6 +51,15 @@ function fechaBoda() {
 const mapaEmbed = ([lat, lng]: [number, number]) => `https://www.google.com/maps?q=${lat},${lng}&z=17&output=embed`;
 
 const ICONOS = { sol: IcoSol, piedra: IcoPiedra, abanico: IcoAbanico };
+const ICONOS_ITINERARIO = {
+  anillos: IcoAnillos,
+  copas: IcoCopas,
+  brindis: IcoBrindis,
+  cena: IcoCena,
+  baile: IcoBaile,
+  fiesta: IcoFiesta,
+  luna: IcoLuna,
+};
 
 export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
   const f = fechaBoda();
@@ -222,6 +238,26 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
                 </li>
               ))}
             </ol>
+            <div className="itinerario papel">
+              <h3 className="itinerario__titulo">Itinerario</h3>
+              <ol className="itinerario__lista">
+                {boda.itinerario.map((paso) => {
+                  const Ico = ICONOS_ITINERARIO[paso.icono];
+                  return (
+                    <li key={paso.hora} className="itinerario__paso">
+                      <span className="itinerario__icono">
+                        <Ico />
+                      </span>
+                      <span className="itinerario__hora">{paso.hora}</span>
+                      <span className="itinerario__actividad">
+                        {paso.actividad}
+                        {paso.detalle && <small>{paso.detalle}</small>}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
           </Aparecer>
         </section>
 

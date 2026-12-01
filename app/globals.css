@@ -725,6 +725,77 @@ button {
   margin-top: 10px;
 }
 
+/* ---------- Itinerario ---------- */
+
+.itinerario {
+  margin-top: 30px;
+  padding: 26px 22px 24px;
+}
+
+.itinerario__titulo {
+  margin: 0 0 18px;
+  font-family: var(--f-guion-stack);
+  font-weight: 400;
+  font-size: 50px;
+  line-height: 0.9;
+  text-align: center;
+}
+
+.itinerario__lista {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Línea punteada que une los íconos. */
+.itinerario__lista::before {
+  content: "";
+  position: absolute;
+  left: 21px;
+  top: 22px;
+  bottom: 22px;
+  border-left: 1px dashed var(--salvia);
+}
+
+.itinerario__paso {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px 76px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.itinerario__icono {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--oliva);
+  color: var(--marfil);
+  box-shadow: 0 0 0 4px var(--papel);
+}
+
+.itinerario__hora {
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.itinerario__actividad {
+  display: flex;
+  flex-direction: column;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.itinerario__actividad small {
+  font-size: 14px;
+  color: var(--tinta-suave);
+}
+
 /* ---------- Ubicación ---------- */
 
 .ubicacion {
@@ -1877,6 +1948,55 @@ button {
     min-height: 48px;
     padding: 0 22px;
     font-size: 16px;
+  }
+
+  /* Itinerario: línea horizontal con los 7 momentos */
+  .itinerario {
+    margin-top: 40px;
+    padding: 36px 32px 34px;
+  }
+
+  .itinerario__titulo {
+    font-size: 64px;
+    margin-bottom: 28px;
+  }
+
+  .itinerario__lista {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .itinerario__lista::before {
+    left: calc(100% / 14);
+    right: calc(100% / 14);
+    top: 26px;
+    bottom: auto;
+    border-left: 0;
+    border-top: 1px dashed var(--salvia);
+  }
+
+  .itinerario__paso {
+    grid-template-columns: none;
+    justify-items: center;
+    align-content: start;
+    gap: 8px;
+    text-align: center;
+  }
+
+  .itinerario__icono {
+    width: 52px;
+    height: 52px;
+  }
+
+  .itinerario__hora {
+    margin-top: 4px;
+    font-size: 18px;
+  }
+
+  .itinerario__actividad {
+    align-items: center;
+    font-size: 15px;
   }
 
   /* Ubicación */

@@ -97,3 +97,59 @@ export const IcoAbanico = ({ size = 22 }: P) => (
     <path d="M12 21V8M12 21 8 9.5M12 21l4-11.5" />
   </svg>
 );
+
+export const IcoAnillos = ({ size = 22 }: P) => (
+  <svg {...base(size)}>
+    <circle cx="9" cy="14" r="5.5" />
+    <circle cx="15" cy="14" r="5.5" />
+    <path d="m10 4 2-2 2 2-2 2.5Z" />
+  </svg>
+);
+
+export const IcoCopas = ({ size = 22 }: P) => (
+  <svg {...base(size)}>
+    <path d="M5 3h5l-.5 5a2.5 2.5 0 0 1-4 0Z" />
+    <path d="M7.5 10.5V20M5 20h5" />
+    <path d="M14 3h5l-.5 5a2.5 2.5 0 0 1-4 0Z" />
+    <path d="M16.5 10.5V20M14 20h5" />
+  </svg>
+);
+
+export const IcoBrindis = ({ size = 22 }: P) => (
+  <svg {...base(size)}>
+    <path d="m4.5 6 4.6-1.6 1.2 4.5a2.4 2.4 0 0 1-3.9 1.4Z" />
+    <path d="m8 10.6 2.4 8M8.5 19.5l4-1.2" />
+    <path d="m19.5 6-4.6-1.6-1.2 4.5a2.4 2.4 0 0 0 3.9 1.4Z" />
+    <path d="m16 10.6-2.4 8M15.5 19.5l-4-1.2" />
+    <path d="M12 2v2M9.5 2.8l.8 1.4M14.5 2.8l-.8 1.4" />
+  </svg>
+);
+
+export const IcoCena = ({ size = 22 }: P) => (
+  <svg {...base(size)}>
+    <path d="M6 3v7a2 2 0 0 0 2 2v9M10 3v7a2 2 0 0 1-2 2M8 3v5" />
+    <path d="M17 21V3c-2 1.5-3 4-3 7v3h3" />
+  </svg>
+);
+
+export const IcoBaile = ({ size = 22 }: P) => (
+  <svg {...base(size)}>
+    <path d="M9 18V5l11-2v13" />
+    <circle cx="6.5" cy="18" r="2.5" />
+    <circle cx="17.5" cy="16" r="2.5" />
+  </svg>
+);
+
+export const IcoFiesta = ({ size = 22 }: P) => (
+  <svg {...base(size)}>
+    <path d="m4 20 4.5-12L16 15.5Z" />
+    <path d="M14 4v2M19 9h2M17.5 5.5l1.5-1.5M12 8.5c1-1 1-2.5 0-3.5M15.5 12c1-1 2.5-1 3.5 0" />
+  </svg>
+);
+
+export const IcoLuna = ({ size = 22 }: P) => (
+  <svg {...base(size)}>
+    <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" />
+    <path d="M17 3v3M15.5 4.5h3" />
+  </svg>
+);
