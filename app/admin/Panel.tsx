@@ -1,111 +1,155 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import type { Respuesta } from "@/lib/almacen";
-import { borrarRespuesta } from "./acciones";
+import { useRouter } from "next/navigation";
+import type { Invitacion } from "@/lib/almacen";
+import { borrarInvitacion, crearInvitacion, editarInvitacion } from "./acciones";
 import s from "./admin.module.css";
 
-type Filtro = "todos" | "si" | "no";
+type Filtro = "todas" | "si" | "no" | "pendientes";
+const FILTROS: [Filtro, string][] = [
+  ["todas", "Todas"],
+  ["si", "Asisten"],
+  ["no", "No asisten"],
+  ["pendientes", "Sin responder"],
+];
 
-const fechaCorta = (iso: string) =>
+const MAX_CUPOS = 12;
+
+const fecha = (iso: string) =>
   new Date(iso).toLocaleString("es-CO", {
-    timeZone: "America/Bogota",
     day: "numeric",
     month: "short",
     hour: "numeric",
     minute: "2-digit",
+    timeZone: "America/Bogota",
   });
 
-const sinTildes = (t: string) =>
-  t
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
+function waNumero(tel: string) {
+  const d = tel.replace(/\D/g, "");
+  return d.length === 10 && d.startsWith("3") ? `57${d}` : d;
+}
 
-export function Panel({ respuestas }: { respuestas: Respuesta[] }) {
-  const [busqueda, setBusqueda] = useState("");
-  const [filtro, setFiltro] = useState<Filtro>("todos");
+type Props = { invitaciones: Invitacion[]; origen: string; novios: string };
+
+export function Panel({ invitaciones, origen, novios }: Props) {
+  const router = useRouter();
+  const [buscar, setBuscar] = useState("");
+  const [filtro, setFiltro] = useState<Filtro>("todas");
+  const [copiado, setCopiado] = useState<string | null>(null);
+  const [editando, setEditando] = useState<Invitacion | "nueva" | null>(null);
+  const [pendiente, iniciar] = useTransition();
   const [borrando, setBorrando] = useState<string | null>(null);
-  const [, iniciar] = useTransition();
+
+  const link = (id: string) => `${origen}/i/${id}`;
+  const mensaje = (inv: Invitacion) =>
+    `Hola ${inv.nombre} 💌 Con mucho cariño les compartimos la invitación a nuestra boda. Hemos reservado ${inv.cupos} ${
+      inv.cupos === 1 ? "lugar" : "lugares"
+    } para ustedes. Ábranla y confirmen aquí: ${link(inv.id)}\n\n${novios}`;
+  const wa = (inv: Invitacion) =>
+    `https://wa.me/${waNumero(inv.telefono)}?text=${encodeURIComponent(mensaje(inv))}`;
 
   const totales = useMemo(() => {
-    const si = respuestas.filter((r) => r.asiste);
-    return {
-      si: si.length,
-      no: respuestas.length - si.length,
-      personas: si.reduce((n, r) => n + r.personas, 0),
-      total: respuestas.length,
-    };
-  }, [respuestas]);
+    const cupos = invitaciones.reduce((n, i) => n + i.cupos, 0);
+    const confirmadas = invitaciones.reduce((n, i) => n + (i.respuesta?.asiste ? i.respuesta.personas : 0), 0);
+    const respondieron = invitaciones.filter((i) => i.respuesta).length;
+    return { cupos, confirmadas, respondieron, pendientes: invitaciones.length - respondieron };
+  }, [invitaciones]);
 
   const visibles = useMemo(() => {
-    const q = sinTildes(busqueda.trim());
-    return respuestas.filter(
-      (r) =>
-        (filtro === "todos" || (filtro === "si") === r.asiste) && (!q || sinTildes(r.nombre).includes(q)),
-    );
-  }, [respuestas, busqueda, filtro]);
+    const q = buscar.trim().toLowerCase();
+    return invitaciones.filter((i) => {
+      if (q && !i.nombre.toLowerCase().includes(q)) return false;
+      if (filtro === "si") return i.respuesta?.asiste === true;
+      if (filtro === "no") return i.respuesta?.asiste === false;
+      if (filtro === "pendientes") return !i.respuesta;
+      return true;
+    });
+  }, [invitaciones, buscar, filtro]);
 
-  const eliminar = (r: Respuesta) => {
-    if (!window.confirm(`¿Borrar la confirmación de ${r.nombre}? No se puede deshacer.`)) return;
-    setBorrando(r.id);
+  const copiar = async (inv: Invitacion) => {
+    try {
+      await navigator.clipboard.writeText(link(inv.id));
+    } catch {
+      window.prompt("Copia el link:", link(inv.id));
+    }
+    setCopiado(inv.id);
+    window.setTimeout(() => setCopiado((c) => (c === inv.id ? null : c)), 2500);
+  };
+
+  const quitar = (inv: Invitacion) => {
+    if (!window.confirm(`¿Borrar la invitación de ${inv.nombre}? Su link dejará de funcionar.`)) return;
+    setBorrando(inv.id);
     iniciar(async () => {
       try {
-        await borrarRespuesta(r.id);
-      } catch {
-        window.alert("No se pudo borrar. Intenta de nuevo.");
+        await borrarInvitacion(inv.id);
+        router.refresh();
       } finally {
         setBorrando(null);
       }
     });
   };
 
+  const porcentaje = totales.cupos ? Math.round((totales.confirmadas / totales.cupos) * 100) : 0;
+
   return (
     <>
+      <div className={s.barraNueva}>
+        <button type="button" className={s.botonPrincipal} onClick={() => setEditando("nueva")}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Nueva invitación
+        </button>
+      </div>
+
       <section className={s.totales} aria-label="Resumen">
         <div className={s.total}>
-          <span className={s.totalNum}>{totales.personas}</span>
-          <span className={s.totalEtq}>Personas que asisten</span>
+          <span className={s.totalNum}>
+            {totales.confirmadas} <small>de {totales.cupos} lugares</small>
+          </span>
+          <span className={s.totalEtq}>Personas confirmadas</span>
+          <span className={s.progreso} aria-hidden="true">
+            <span style={{ width: `${porcentaje}%` }} />
+          </span>
         </div>
         <div className={s.total}>
-          <span className={s.totalNum}>{totales.si}</span>
-          <span className={s.totalEtq}>Confirmaron que sí</span>
+          <span className={s.totalNum}>{invitaciones.length}</span>
+          <span className={s.totalEtq}>Invitaciones</span>
         </div>
         <div className={s.total}>
-          <span className={s.totalNum}>{totales.no}</span>
-          <span className={s.totalEtq}>No asistirán</span>
+          <span className={s.totalNum}>
+            {totales.respondieron} <small>de {invitaciones.length}</small>
+          </span>
+          <span className={s.totalEtq}>Respondieron</span>
         </div>
         <div className={s.total}>
-          <span className={s.totalNum}>{totales.total}</span>
-          <span className={s.totalEtq}>Respuestas</span>
+          <span className={s.totalNum}>{totales.pendientes}</span>
+          <span className={s.totalEtq}>Sin responder</span>
         </div>
       </section>
 
       <div className={s.herramientas}>
+        <label className={s.oculto} htmlFor="buscar">
+          Buscar invitación
+        </label>
         <input
-          type="search"
+          id="buscar"
           className={s.campo}
-          placeholder="Buscar por nombre…"
-          value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
-          aria-label="Buscar por nombre"
+          placeholder="Buscar invitación…"
+          value={buscar}
+          onChange={(e) => setBuscar(e.target.value)}
         />
         <div className={s.filtros} role="group" aria-label="Filtrar">
-          {(
-            [
-              ["todos", "Todos"],
-              ["si", "Asisten"],
-              ["no", "No asisten"],
-            ] as const
-          ).map(([v, t]) => (
+          {FILTROS.map(([id, etiqueta]) => (
             <button
-              key={v}
+              key={id}
               type="button"
-              className={`${s.filtro} ${filtro === v ? s.filtroActivo : ""}`}
-              aria-pressed={filtro === v}
-              onClick={() => setFiltro(v)}
+              className={`${s.filtro} ${filtro === id ? s.filtroActivo : ""}`}
+              aria-pressed={filtro === id}
+              onClick={() => setFiltro(id)}
             >
-              {t}
+              {etiqueta}
             </button>
           ))}
         </div>
@@ -113,32 +157,209 @@ export function Panel({ respuestas }: { respuestas: Respuesta[] }) {
 
       {visibles.length === 0 ? (
         <p className={s.vacio}>
-          {respuestas.length === 0 ? "Aún no hay confirmaciones." : "No hay resultados con ese filtro."}
+          {invitaciones.length === 0
+            ? "Aún no hay invitaciones. Crea la primera con “Nueva invitación”."
+            : "No hay invitaciones con ese filtro."}
         </p>
       ) : (
         <ul className={s.lista}>
-          {visibles.map((r) => (
-            <li key={r.id} className={s.fila}>
-              <div className={s.filaNombre}>
-                <strong>{r.nombre}</strong>
-                <span className={s.filaFecha}>{fechaCorta(r.fecha)}</span>
-              </div>
-              <span className={`${s.estado} ${r.asiste ? s.estadoSi : s.estadoNo}`}>
-                {r.asiste ? `Asiste · ${r.personas} ${r.personas === 1 ? "persona" : "personas"}` : "No asiste"}
-              </span>
-              <button
-                type="button"
-                className={s.borrar}
-                onClick={() => eliminar(r)}
-                disabled={borrando === r.id}
-                aria-label={`Borrar la confirmación de ${r.nombre}`}
-              >
-                {borrando === r.id ? "Borrando…" : "Borrar"}
-              </button>
-            </li>
-          ))}
+          <li className={`${s.fila} ${s.filaCabeza}`} aria-hidden="true">
+            <span>Invitación</span>
+            <span>Respuesta</span>
+            <span>Asisten</span>
+            <span>Detalles</span>
+            <span>Link personal</span>
+            <span />
+          </li>
+          {visibles.map((inv) => {
+            const r = inv.respuesta;
+            return (
+              <li key={inv.id} className={s.fila}>
+                <div className={s.filaNombre}>
+                  <strong>{inv.nombre}</strong>
+                  <span className={s.filaFecha}>
+                    {inv.cupos} {inv.cupos === 1 ? "cupo" : "cupos"}
+                    {inv.telefono ? ` · ${inv.telefono}` : ""}
+                  </span>
+                </div>
+                <div>
+                  <span className={`${s.estado} ${!r ? s.estadoPend : r.asiste ? s.estadoSi : s.estadoNo}`}>
+                    {!r ? "Sin responder" : r.asiste ? "Asiste" : "No asiste"}
+                  </span>
+                  {r && <span className={s.filaFecha}>{fecha(r.fecha)}</span>}
+                </div>
+                <div className={s.asisten}>
+                  {r ? r.personas : "—"} <small>de {inv.cupos}</small>
+                </div>
+                <div className={s.detalles}>
+                  {r?.nombres && <span>{r.nombres}</span>}
+                  {r?.dieta && <span>🍽 {r.dieta}</span>}
+                  {r?.cancion && <span>♪ {r.cancion}</span>}
+                  {!r?.nombres && !r?.dieta && !r?.cancion && <span className={s.filaFecha}>—</span>}
+                </div>
+                <div className={s.linkAcciones}>
+                  <button
+                    type="button"
+                    className={`${s.mini} ${copiado === inv.id ? s.miniActivo : ""}`}
+                    onClick={() => copiar(inv)}
+                  >
+                    {copiado === inv.id ? "¡Copiado!" : "Copiar link"}
+                  </button>
+                  <a className={s.mini} href={wa(inv)} target="_blank" rel="noopener noreferrer">
+                    WhatsApp
+                  </a>
+                </div>
+                <div className={s.filaFin}>
+                  <button type="button" className={s.editar} onClick={() => setEditando(inv)}>
+                    Editar
+                  </button>
+                  <button
+                    type="button"
+                    className={s.borrar}
+                    onClick={() => quitar(inv)}
+                    disabled={pendiente && borrando === inv.id}
+                  >
+                    {borrando === inv.id ? "Borrando…" : "Borrar"}
+                  </button>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
+
+      {editando && (
+        <Dialogo
+          inicial={editando === "nueva" ? null : editando}
+          origen={origen}
+          onCerrar={() => setEditando(null)}
+          onGuardada={(inv, nueva) => {
+            router.refresh();
+            if (nueva) {
+              navigator.clipboard?.writeText(link(inv.id)).catch(() => {});
+              setCopiado(inv.id);
+              window.setTimeout(() => setCopiado(null), 4000);
+            }
+            setEditando(null);
+          }}
+        />
+      )}
     </>
+  );
+}
+
+function Dialogo({
+  inicial,
+  origen,
+  onCerrar,
+  onGuardada,
+}: {
+  inicial: Invitacion | null;
+  origen: string;
+  onCerrar: () => void;
+  onGuardada: (inv: Invitacion, nueva: boolean) => void;
+}) {
+  const [nombre, setNombre] = useState(inicial?.nombre ?? "");
+  const [cupos, setCupos] = useState(inicial?.cupos ?? 2);
+  const [telefono, setTelefono] = useState(inicial?.telefono ?? "");
+  const [error, setError] = useState("");
+  const [guardando, iniciar] = useTransition();
+
+  const vista = inicial
+    ? `${origen}/i/${inicial.id}`
+    : `${origen}/i/${
+        nombre
+          .normalize("NFD")
+          .replace(/[̀-ͯ]/g, "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "") || "nombre"
+      }-xxxxx`;
+
+  const guardar = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    iniciar(async () => {
+      const datos = { nombre, cupos, telefono };
+      const r = inicial ? await editarInvitacion(inicial.id, datos) : await crearInvitacion(datos);
+      if (r.ok) onGuardada(r.invitacion, !inicial);
+      else setError(r.error);
+    });
+  };
+
+  return (
+    <div className={s.fondoDialogo} onClick={onCerrar}>
+      <form
+        className={s.dialogo}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-dialogo"
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={guardar}
+        onKeyDown={(e) => e.key === "Escape" && onCerrar()}
+      >
+        <h2 id="titulo-dialogo" className={s.tituloDialogo}>
+          {inicial ? "Editar invitación" : "Nueva invitación"}
+        </h2>
+
+        <label className={s.etiqueta} htmlFor="d-nombre">
+          Nombre en la invitación
+        </label>
+        <input
+          id="d-nombre"
+          className={s.campo}
+          value={nombre}
+          onChange={(e) => setNombre(e.target.value)}
+          placeholder="Ej.: Familia Herrera"
+          maxLength={60}
+          required
+          autoFocus
+        />
+        <span className={s.ayuda}>Así aparece en el sobre: “Una invitación especial para…”</span>
+
+        <span className={s.etiqueta} id="d-cupos">
+          Cupos
+        </span>
+        <div className={s.contador} role="group" aria-labelledby="d-cupos">
+          <button type="button" onClick={() => setCupos((c) => Math.max(1, c - 1))} aria-label="Un cupo menos">
+            −
+          </button>
+          <span aria-live="polite">{cupos}</span>
+          <button type="button" onClick={() => setCupos((c) => Math.min(MAX_CUPOS, c + 1))} aria-label="Un cupo más">
+            +
+          </button>
+          <small>{cupos === 1 ? "persona" : "personas"}</small>
+        </div>
+
+        <label className={s.etiqueta} htmlFor="d-tel">
+          WhatsApp <small>(opcional)</small>
+        </label>
+        <input
+          id="d-tel"
+          className={s.campo}
+          value={telefono}
+          onChange={(e) => setTelefono(e.target.value)}
+          placeholder="300 123 4567"
+          inputMode="tel"
+          autoComplete="off"
+        />
+
+        <div className={s.vistaLink}>
+          <span>{inicial ? "Link personal" : "Link que se generará"}</span>
+          <code>{vista}</code>
+        </div>
+
+        {error && <p className={s.error}>{error}</p>}
+
+        <div className={s.dialogoAcciones}>
+          <button type="submit" className={s.botonPrincipal} disabled={guardando}>
+            {guardando ? "Guardando…" : inicial ? "Guardar cambios" : "Crear y copiar link"}
+          </button>
+          <button type="button" className={s.botonSec} onClick={onCerrar}>
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
   );
 }

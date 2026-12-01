@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { borrar } from "@/lib/almacen";
+import { actualizar, borrar, crear, MAX_CUPOS, type Invitacion } from "@/lib/almacen";
 import { COOKIE_ADMIN, contrasenaValida, esAdmin, tokenAdmin } from "@/lib/auth";
 
 export async function entrar(formData: FormData) {
@@ -29,7 +29,42 @@ export async function salir() {
   redirect("/admin");
 }
 
-export async function borrarRespuesta(id: string) {
+type Datos = { nombre: string; cupos: number; telefono: string };
+type Resultado = { ok: true; invitacion: Invitacion } | { ok: false; error: string };
+
+function validar(d: Datos): Datos | string {
+  const nombre = String(d.nombre ?? "").trim().replace(/\s+/g, " ");
+  const cupos = Number(d.cupos);
+  const telefono = String(d.telefono ?? "").replace(/[^\d+ ]/g, "").trim().slice(0, 20);
+  if (nombre.length < 2 || nombre.length > 60) return "Escribe el nombre de la invitación (2 a 60 letras).";
+  if (!Number.isInteger(cupos) || cupos < 1 || cupos > MAX_CUPOS) return `Los cupos van de 1 a ${MAX_CUPOS}.`;
+  return { nombre, cupos, telefono };
+}
+
+export async function crearInvitacion(d: Datos): Promise<Resultado> {
+  if (!(await esAdmin())) return { ok: false, error: "Tu sesión terminó. Vuelve a entrar." };
+  const v = validar(d);
+  if (typeof v === "string") return { ok: false, error: v };
+  try {
+    const invitacion = await crear(v.nombre, v.cupos, v.telefono);
+    revalidatePath("/admin");
+    return { ok: true, invitacion };
+  } catch {
+    return { ok: false, error: "No se pudo guardar. Revisa la conexión con la base de datos." };
+  }
+}
+
+export async function editarInvitacion(id: string, d: Datos): Promise<Resultado> {
+  if (!(await esAdmin())) return { ok: false, error: "Tu sesión terminó. Vuelve a entrar." };
+  const v = validar(d);
+  if (typeof v === "string") return { ok: false, error: v };
+  const invitacion = await actualizar(id, v);
+  if (!invitacion) return { ok: false, error: "Esa invitación ya no existe." };
+  revalidatePath("/admin");
+  return { ok: true, invitacion };
+}
+
+export async function borrarInvitacion(id: string) {
   if (!(await esAdmin())) throw new Error("No autorizado");
   await borrar(id);
   revalidatePath("/admin");

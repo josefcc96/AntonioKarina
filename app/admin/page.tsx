@@ -1,15 +1,25 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { boda } from "@/config/boda";
-import { listar, SinAlmacen, type Respuesta } from "@/lib/almacen";
+import { listar, SinAlmacen, type Invitacion } from "@/lib/almacen";
 import { adminConfigurado, esAdmin } from "@/lib/auth";
 import { entrar, salir } from "./acciones";
 import { Panel } from "./Panel";
 import s from "./admin.module.css";
 
 export const metadata: Metadata = {
-  title: "Confirmaciones · Admin",
+  title: "Invitaciones · Admin",
   robots: { index: false, follow: false },
 };
+
+/** Dirección pública del sitio, para armar los links personales. */
+async function origen(): Promise<string> {
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  return `${proto}://${host}`;
+}
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
@@ -31,7 +41,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     return (
       <main className={s.centro}>
         <form action={entrar} className={s.caja}>
-          <h1 className={s.titulo}>Confirmaciones</h1>
+          <h1 className={s.titulo}>Invitaciones</h1>
           <p className={s.texto}>
             Boda de {boda.novio} &amp; {boda.novia}
           </p>
@@ -56,14 +66,14 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     );
   }
 
-  let respuestas: Respuesta[] = [];
+  let invitaciones: Invitacion[] = [];
   let aviso = "";
   try {
-    respuestas = await listar();
+    invitaciones = await listar();
   } catch (e) {
     aviso =
       e instanceof SinAlmacen
-        ? "Falta conectar la base de datos (Upstash Redis) en Vercel. Las confirmaciones no se están guardando."
+        ? "Falta conectar la base de datos (Upstash Redis) en Vercel. Las invitaciones no se están guardando."
         : "No se pudo leer la base de datos.";
   }
 
@@ -71,7 +81,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     <main className={s.pagina}>
       <header className={s.cabecera}>
         <div>
-          <h1 className={s.titulo}>Confirmaciones</h1>
+          <h1 className={s.titulo}>Invitaciones</h1>
           <p className={s.texto}>
             Boda de {boda.novio} &amp; {boda.novia} · {boda.fechaTexto}
           </p>
@@ -90,7 +100,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
 
       {aviso && <p className={s.aviso}>{aviso}</p>}
 
-      <Panel respuestas={respuestas} />
+      <Panel invitaciones={invitaciones} origen={await origen()} novios={`${boda.novio} y ${boda.novia}`} />
     </main>
   );
 }

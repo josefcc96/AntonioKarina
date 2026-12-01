@@ -1,17 +1,30 @@
+import { randomBytes } from "node:crypto";
 import { Redis } from "@upstash/redis";
 
-/** Una confirmación de asistencia. */
+/** Respuesta de una invitación al formulario de confirmación. */
 export type Respuesta = {
-  id: string;
-  nombre: string;
   asiste: boolean;
-  /** Personas que asisten (contando a quien confirma). 0 si no asiste. */
+  /** Personas que asisten (0 si no asisten). Nunca supera los cupos. */
   personas: number;
+  nombres: string;
+  dieta: string;
+  cancion: string;
   /** Fecha ISO de la última respuesta. */
   fecha: string;
 };
 
-const CLAVE = "boda:rsvp";
+/** Una invitación personal con sus cupos. Su `id` es el final del link: /i/{id}. */
+export type Invitacion = {
+  id: string;
+  nombre: string;
+  cupos: number;
+  telefono: string;
+  creada: string;
+  respuesta: Respuesta | null;
+};
+
+export const MAX_CUPOS = 12;
+const CLAVE = "boda:invitaciones";
 
 /** Error cuando en producción falta conectar la base de datos. */
 export class SinAlmacen extends Error {}
@@ -27,8 +40,8 @@ function redis(): Redis | null {
 }
 
 /** En desarrollo, sin base configurada, se usa memoria (se borra al reiniciar). */
-const g = globalThis as unknown as { __rsvpMemoria?: Map<string, Respuesta> };
-const memoria = (g.__rsvpMemoria ??= new Map<string, Respuesta>());
+const g = globalThis as unknown as { __invMemoria?: Map<string, Invitacion> };
+const memoria = (g.__invMemoria ??= new Map<string, Invitacion>());
 
 function db(): Redis | null {
   const r = redis();
@@ -39,27 +52,77 @@ function db(): Redis | null {
   return null;
 }
 
-/** Identificador estable a partir del nombre: si alguien confirma dos veces, se actualiza. */
-export function idDe(nombre: string): string {
-  return nombre
+/** "Familia Herrera" → "familia-herrera". */
+export function slug(texto: string): string {
+  return texto
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
-    .slice(0, 60);
+    .slice(0, 40);
 }
 
-export async function guardar(r: Respuesta): Promise<void> {
-  const d = db();
-  if (d) await d.hset(CLAVE, { [r.id]: r });
-  else memoria.set(r.id, r);
+/** Los links llevan un sufijo al azar para que nadie pueda adivinar el de otra familia. */
+function nuevoId(nombre: string): string {
+  const sufijo = randomBytes(4).toString("base64url").replace(/[^a-zA-Z0-9]/g, "").toLowerCase().slice(0, 5);
+  return `${slug(nombre) || "invitacion"}-${sufijo || "x"}`;
 }
 
-export async function listar(): Promise<Respuesta[]> {
+export function idValido(id: string): boolean {
+  return /^[a-z0-9-]{3,60}$/.test(id);
+}
+
+async function escribir(inv: Invitacion): Promise<void> {
   const d = db();
-  const datos = d ? Object.values((await d.hgetall<Record<string, Respuesta>>(CLAVE)) ?? {}) : [...memoria.values()];
-  return datos.sort((a, b) => b.fecha.localeCompare(a.fecha));
+  if (d) await d.hset(CLAVE, { [inv.id]: inv });
+  else memoria.set(inv.id, inv);
+}
+
+export async function obtener(id: string): Promise<Invitacion | null> {
+  if (!idValido(id)) return null;
+  const d = db();
+  if (d) return (await d.hget<Invitacion>(CLAVE, id)) ?? null;
+  return memoria.get(id) ?? null;
+}
+
+export async function listar(): Promise<Invitacion[]> {
+  const d = db();
+  const datos = d ? Object.values((await d.hgetall<Record<string, Invitacion>>(CLAVE)) ?? {}) : [...memoria.values()];
+  return datos.sort((a, b) => b.creada.localeCompare(a.creada));
+}
+
+export async function crear(nombre: string, cupos: number, telefono: string): Promise<Invitacion> {
+  const inv: Invitacion = {
+    id: nuevoId(nombre),
+    nombre,
+    cupos,
+    telefono,
+    creada: new Date().toISOString(),
+    respuesta: null,
+  };
+  await escribir(inv);
+  return inv;
+}
+
+export async function actualizar(id: string, cambios: Partial<Pick<Invitacion, "nombre" | "cupos" | "telefono">>) {
+  const inv = await obtener(id);
+  if (!inv) return null;
+  const nueva = { ...inv, ...cambios };
+  // Si se bajan los cupos por debajo de lo confirmado, se ajusta la respuesta.
+  if (nueva.respuesta && nueva.respuesta.personas > nueva.cupos) {
+    nueva.respuesta = { ...nueva.respuesta, personas: nueva.cupos };
+  }
+  await escribir(nueva);
+  return nueva;
+}
+
+export async function responder(id: string, respuesta: Respuesta): Promise<Invitacion | null> {
+  const inv = await obtener(id);
+  if (!inv) return null;
+  const nueva = { ...inv, respuesta };
+  await escribir(nueva);
+  return nueva;
 }
 
 export async function borrar(id: string): Promise<void> {
@@ -76,4 +139,10 @@ export async function permitir(ip: string): Promise<boolean> {
   const n = await d.incr(clave);
   if (n === 1) await d.expire(clave, 3600);
   return n <= 30;
+}
+
+/** Número de WhatsApp para wa.me: solo dígitos; a los celulares colombianos de 10 dígitos se les pone el 57. */
+export function telefonoWa(tel: string): string {
+  const d = tel.replace(/\D/g, "");
+  return d.length === 10 && d.startsWith("3") ? `57${d}` : d;
 }

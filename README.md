@@ -1,23 +1,28 @@
 # Boda Antonio & Karina
 
 Invitación web para la boda de Antonio y Karina — 27 de diciembre de 2026, Mompox (Bolívar).
-Hecha con Next.js, réplica de la plantilla de Canva (lirios, encaje, papel con textura y tonos oliva).
-El diseño es un collage con medidas relativas al ancho, así se ve igual en celular y en escritorio (máx. 760 px de ancho).
+Hecha con Next.js, con el estilo de la plantilla de Canva (lirios, encaje, papel con textura y tonos oliva).
+Diseño pensado primero para celular; desde 960 px de ancho cambia a la versión web (menú arriba y secciones en dos columnas).
+Cada familia recibe un **link personal con sus cupos** (ej. `/i/familia-herrera-x7k2q`).
 
 ## Secciones
 
-1. Sobre sellado de entrada (al abrirlo arranca la música)
-2. Portada con marco de encaje y disco "Dale play"
-3. Ceremonia y recepción con enlaces a Google Maps
-4. Código de vestimenta, paleta y fotos tipo polaroid
-5. Regalos (lluvia de sobres)
-6. RSVP: guarda la confirmación (nombre, si asiste y cuántas personas)
-7. Cuenta regresiva
+1. Sobre sellado de entrada: "Una invitación especial para Familia X" y los lugares reservados (al abrirlo arranca la música)
+2. Portada con marco de encaje, disco "Dale play", ceremonia/recepción y "Agregar al calendario" (`/calendario.ics`)
+3. Nuestra historia (solo aparece cuando se llena `historia.texto`)
+4. El gran día: ceremonia y recepción
+5. Ubicación: mapas de la iglesia y de la recepción con botón a Google Maps
+6. Código de vestimenta, paleta y "Para tener en cuenta"
+7. Regalos (lluvia de sobres)
+8. Confirmación: con el link personal, la familia elige cuántos asisten (hasta sus cupos), nombres, restricciones y canción
+9. Cuenta regresiva
+
+La página general (`/`, sin link personal) muestra todo y, en la confirmación, pide abrir el link personal.
 
 ## Editar el contenido
 
-Todo está en [`config/boda.ts`](config/boda.ts): nombres, fecha, lugares, horarios, enlaces de mapas,
-máximo de personas por confirmación, WhatsApp opcional, fotos y música.
+Todo está en [`config/boda.ts`](config/boda.ts): nombres, fecha, lugares, horarios, enlaces y coordenadas de mapas,
+historia, vestimenta y consejos, regalos, fecha límite, WhatsApp opcional, fotos y música.
 
 - **Fotos:** copia las imágenes a `public/fotos/` y pon la ruta en `fotos` (ej. `"/fotos/foto1.jpg"`).
 - **Imágenes del diseño** (en `public/`): `lirios.webp`, `follaje.webp`, `ovalo.webp`, `textura.webp`
@@ -40,12 +45,18 @@ Abre http://localhost:3000.
 2. Vercel detecta Next.js solo; no hace falta configurar nada ni variables de entorno.
 3. Cada push a `master` publica una nueva versión.
 
-## Administrador de confirmaciones (`/admin`)
+## Administrador de invitaciones (`/admin`)
 
-Las confirmaciones se guardan en **Upstash Redis** (gratis) mediante rutas del mismo proyecto; no hay backend aparte.
-En `/admin`, con contraseña, se ven los totales (personas que asisten, sí, no), la lista con búsqueda y filtros,
-se pueden borrar respuestas y descargar todo en CSV para Excel.
-Si alguien confirma dos veces con el mismo nombre, se actualiza su respuesta.
+Las invitaciones y sus respuestas se guardan en **Upstash Redis** (gratis) mediante rutas del mismo proyecto; no hay backend aparte.
+En `/admin`, con contraseña:
+
+- **Nueva invitación:** nombre (así aparece en el sobre), cupos y WhatsApp opcional. Se crea el link personal y se copia.
+- Por invitación: **Copiar link**, **WhatsApp** (abre WhatsApp con el mensaje y el link listos), **Editar** y **Borrar**.
+- Totales (personas confirmadas de los lugares reservados, respondieron, sin responder), búsqueda y filtros.
+- **Descargar Excel (CSV)** con todas las invitaciones y respuestas.
+
+Los links llevan un sufijo al azar para que nadie pueda adivinar el de otra familia. Si una familia vuelve a abrir
+su link, ve su respuesta y puede cambiarla.
 
 Configuración en Vercel (una sola vez):
 

@@ -1,160 +1,212 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
+import type { Respuesta } from "@/lib/almacen";
+import { IcoCheck, IcoCorazon } from "./Iconos";
 
 type Props = {
-  whatsapp: string;
-  novio: string;
-  novia: string;
+  id: string;
+  nombre: string;
+  cupos: number;
+  respuesta: Respuesta | null;
   fechaLimite: string;
-  maxPersonas: number;
+  /** WhatsApp de los novios (opcional) para avisar también por ahí. */
+  whatsapp: string;
 };
 
-const OPCIONES = [
-  { valor: "si", texto: "Sí, ¡ahí estaré!" },
-  { valor: "no", texto: "No podré asistir, pero los llevo en mi corazón" },
-] as const;
+type Estado = "editando" | "enviando" | "listo";
 
-type Valor = (typeof OPCIONES)[number]["valor"];
-
-export function Rsvp({ whatsapp, novio, novia, fechaLimite, maxPersonas }: Props) {
-  const [nombre, setNombre] = useState("");
-  const [respuesta, setRespuesta] = useState<Valor | "">("");
-  const [personas, setPersonas] = useState(1);
-  const [sitio, setSitio] = useState("");
+/** Formulario de confirmación de una invitación personal con cupos. */
+export function Rsvp({ id, nombre, cupos, respuesta, fechaLimite, whatsapp }: Props) {
+  const [estado, setEstado] = useState<Estado>(respuesta ? "listo" : "editando");
+  const [guardada, setGuardada] = useState<Respuesta | null>(respuesta);
+  const [asiste, setAsiste] = useState<boolean | null>(respuesta ? respuesta.asiste : null);
+  const [personas, setPersonas] = useState(respuesta?.asiste ? respuesta.personas : Math.min(cupos, 2) || 1);
+  const [nombres, setNombres] = useState(respuesta?.nombres ?? "");
+  const [dieta, setDieta] = useState(respuesta?.dieta ?? "");
+  const [cancion, setCancion] = useState(respuesta?.cancion ?? "");
   const [error, setError] = useState("");
-  const [estado, setEstado] = useState<"formulario" | "enviando" | "listo">("formulario");
 
-  const enviar = async (e: FormEvent) => {
+  const enviar = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (nombre.trim().length < 2) return setError("Por favor escribe tu nombre.");
-    if (!respuesta) return setError("Cuéntanos si podrás acompañarnos.");
+    if (asiste === null) {
+      setError("Cuéntanos si podrán acompañarnos.");
+      return;
+    }
     setError("");
     setEstado("enviando");
-
+    const sitio = String(new FormData(e.currentTarget).get("sitio") ?? "");
     try {
       const r = await fetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nombre, asiste: respuesta === "si", personas, sitio }),
+        body: JSON.stringify({ id, asiste, personas, nombres, dieta, cancion, sitio }),
       });
-      const datos = (await r.json().catch(() => ({}))) as { error?: string };
-      if (!r.ok) throw new Error(datos.error || "No pudimos guardar tu respuesta.");
+      const datos = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(datos.error || "No pudimos guardar tu respuesta. Intenta de nuevo.");
+      setGuardada({ asiste, personas: asiste ? personas : 0, nombres, dieta, cancion, fecha: new Date().toISOString() });
       setEstado("listo");
+      // El mensaje de gracias es más corto que el formulario: se lleva la vista a la tarjeta.
+      requestAnimationFrame(() => document.getElementById("rsvp")?.scrollIntoView({ block: "start" }));
     } catch (err) {
       setError(err instanceof Error ? err.message : "No pudimos guardar tu respuesta.");
-      setEstado("formulario");
+      setEstado("editando");
     }
   };
 
-  const primerNombre = nombre.trim().split(" ")[0];
-
-  if (estado === "listo") {
-    const texto = [
-      `Hola ${novio} y ${novia} 💍`,
-      `Soy ${nombre.trim()}.`,
-      respuesta === "si"
-        ? `¡Confirmo mi asistencia! Seremos ${personas} ${personas === 1 ? "persona" : "personas"}.`
-        : "No podré asistir, pero los llevo en mi corazón.",
-    ].join("\n");
-    const numero = whatsapp.replace(/\D/g, "");
-
+  if (estado === "listo" && guardada) {
+    const texto = guardada.asiste
+      ? `Hola, somos ${nombre}. ¡Confirmamos ${guardada.personas} ${guardada.personas === 1 ? "persona" : "personas"} para la boda! 💍`
+      : `Hola, somos ${nombre}. Lamentablemente no podremos asistir a la boda, pero los llevamos en el corazón. 💛`;
     return (
-      <div className="rsvp__gracias" role="status">
-        <p className="rsvp__gracias-titulo">¡Gracias, {primerNombre}!</p>
-        <p>
-          {respuesta === "si"
-            ? "Recibimos tu confirmación. ¡Te esperamos!"
-            : "Recibimos tu respuesta. Gracias por avisarnos."}
+      <div className="rsvp__gracias">
+        <h2 className="titulo titulo--rsvp">{guardada.asiste ? "¡Gracias!" : "Gracias"}</h2>
+        <p className="rsvp__gracias-texto">
+          {guardada.asiste ? (
+            <>
+              Recibimos su confirmación: <strong>{guardada.personas} de {cupos}</strong>{" "}
+              {guardada.personas === 1 ? "persona asistirá" : "personas asistirán"}. ¡Los esperamos!
+            </>
+          ) : (
+            <>Lamentamos que no puedan acompañarnos. Gracias por avisarnos, los llevamos en el corazón.</>
+          )}
         </p>
-        {numero && (
-          <a
-            className="pildora pildora--oscura"
-            href={`https://wa.me/${numero}?text=${encodeURIComponent(texto)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Avisar también por WhatsApp
-          </a>
-        )}
-        <button type="button" className="rsvp__cambiar" onClick={() => setEstado("formulario")}>
-          Cambiar mi respuesta
-        </button>
+        <div className="rsvp__gracias-botones">
+          {whatsapp && (
+            <a
+              className="boton boton--oliva boton--grande"
+              href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(texto)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Avisar también por WhatsApp
+            </a>
+          )}
+          <button type="button" className="boton boton--linea" onClick={() => setEstado("editando")}>
+            Cambiar mi respuesta
+          </button>
+        </div>
       </div>
     );
   }
 
+  const opciones = Array.from({ length: cupos }, (_, i) => i + 1);
+
   return (
-    <form className="rsvp__form" onSubmit={enviar} noValidate>
-      <label className="rsvp__label" htmlFor="rsvp-nombre">
-        Tu nombre
-      </label>
-      <input
-        id="rsvp-nombre"
-        className="rsvp__input"
-        value={nombre}
-        onChange={(e) => setNombre(e.target.value)}
-        autoComplete="name"
-        maxLength={80}
-      />
+    <form className="formulario" onSubmit={enviar} noValidate>
+      <div className="formulario__cabeza">
+        <h2 className="titulo titulo--rsvp">Rsvp</h2>
+        <p className="formulario__limite">{fechaLimite}</p>
+      </div>
 
-      {/* Campo trampa para bots: oculto para las personas. */}
-      <input
-        className="rsvp__trampa"
-        name="sitio"
-        tabIndex={-1}
-        autoComplete="off"
-        value={sitio}
-        onChange={(e) => setSitio(e.target.value)}
-        aria-hidden="true"
-      />
+      <div className="formulario__para">
+        <div>
+          <span className="versal">Invitación para</span>
+          <strong>{nombre}</strong>
+        </div>
+        <div className="formulario__para-cupos">
+          <strong>{cupos}</strong>
+          <span className="versal">{cupos === 1 ? "lugar" : "lugares"}</span>
+        </div>
+      </div>
 
-      <fieldset className="rsvp__grupo">
-        <legend className="rsvp__label">¿Podrás acompañarnos en nuestro gran día?</legend>
-        {OPCIONES.map((op) => (
-          <label key={op.valor} className={`rsvp__opcion ${respuesta === op.valor ? "rsvp__opcion--activa" : ""}`}>
-            <input
-              type="radio"
-              name="asistencia"
-              value={op.valor}
-              checked={respuesta === op.valor}
-              onChange={() => setRespuesta(op.valor)}
-            />
-            <span>{op.texto}</span>
-          </label>
-        ))}
+      <fieldset className="formulario__grupo">
+        <legend className="formulario__etq">¿Podrán acompañarnos?</legend>
+        <div className="opciones">
+          <button type="button" className="opcion" aria-pressed={asiste === true} onClick={() => setAsiste(true)}>
+            <IcoCheck />
+            Sí, ¡ahí estaremos!
+          </button>
+          <button type="button" className="opcion" aria-pressed={asiste === false} onClick={() => setAsiste(false)}>
+            <IcoCorazon />
+            No podremos asistir
+          </button>
+        </div>
       </fieldset>
 
-      {respuesta === "si" && (
+      {asiste && (
         <>
-          <label className="rsvp__label" htmlFor="rsvp-personas">
-            ¿Cuántas personas asistirán? (contándote)
-          </label>
-          <select
-            id="rsvp-personas"
-            className="rsvp__input rsvp__select"
-            value={personas}
-            onChange={(e) => setPersonas(Number(e.target.value))}
-          >
-            {Array.from({ length: maxPersonas }, (_, i) => i + 1).map((n) => (
-              <option key={n} value={n}>
-                {n} {n === 1 ? "persona" : "personas"}
-              </option>
-            ))}
-          </select>
+          <fieldset className="formulario__grupo">
+            <legend className="formulario__etq formulario__etq--fila">
+              <span>¿Cuántos asistirán?</span>
+              <span className="formulario__resumen">
+                {personas} de {cupos} {cupos === 1 ? "lugar" : "lugares"}
+              </span>
+            </legend>
+            <div className="cupos">
+              {opciones.map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  className="cupo"
+                  aria-pressed={personas === n}
+                  aria-label={`${n} ${n === 1 ? "persona" : "personas"}`}
+                  onClick={() => setPersonas(n)}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="formulario__campo">
+            <label className="formulario__etq" htmlFor="rsvp-nombres">
+              Nombres de quienes asisten
+            </label>
+            <input
+              id="rsvp-nombres"
+              className="campo"
+              value={nombres}
+              onChange={(e) => setNombres(e.target.value)}
+              placeholder="Ej.: Luis, Ana, Sofía"
+              maxLength={300}
+              autoComplete="off"
+            />
+          </div>
+
+          <div className="formulario__doble">
+            <div className="formulario__campo">
+              <label className="formulario__etq" htmlFor="rsvp-dieta">
+                Restricciones alimentarias
+              </label>
+              <input
+                id="rsvp-dieta"
+                className="campo"
+                value={dieta}
+                onChange={(e) => setDieta(e.target.value)}
+                placeholder="Ej.: vegetariano, alergia al maní"
+                maxLength={200}
+              />
+            </div>
+            <div className="formulario__campo">
+              <label className="formulario__etq" htmlFor="rsvp-cancion">
+                ¿Qué canción no puede faltar? <small>(opcional)</small>
+              </label>
+              <input
+                id="rsvp-cancion"
+                className="campo"
+                value={cancion}
+                onChange={(e) => setCancion(e.target.value)}
+                placeholder="Canción y artista"
+                maxLength={120}
+              />
+            </div>
+          </div>
         </>
       )}
 
+      {/* Campo trampa para bots: oculto para personas. */}
+      <input type="text" name="sitio" tabIndex={-1} autoComplete="off" className="trampa" aria-hidden="true" />
+
       {error && (
-        <p className="rsvp__error" role="alert">
+        <p className="formulario__error" role="alert">
           {error}
         </p>
       )}
 
-      <button type="submit" className="rsvp__enviar" disabled={estado === "enviando"}>
-        {estado === "enviando" ? "Enviando…" : "Click aquí para confirmar"}
+      <button type="submit" className="boton boton--oliva boton--grande formulario__enviar" disabled={estado === "enviando"}>
+        {estado === "enviando" ? "Enviando…" : "Enviar respuesta"}
       </button>
-      <p className="rsvp__nota">{fechaLimite}</p>
     </form>
   );
 }
