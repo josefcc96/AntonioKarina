@@ -107,12 +107,11 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         invitaciones={invitaciones}
         origen={await origen()}
         novios={`${boda.novio} y ${boda.novia}`}
-        // Sin emojis: al abrir WhatsApp desde el link llegaban como "�" en algunos teléfonos.
         detalles={[
-          `Fecha: ${fechaBoda().larga}`,
-          `Ceremonia: ${boda.ceremonia.hora} · ${boda.ceremonia.lugar}`,
-          `Recepción: ${boda.recepcion.hora} · ${boda.recepcion.lugar}`,
-          `Lugar: ${boda.ceremonia.direccion}`,
+          `📅 ${fechaBoda().larga}`,
+          `⛪ Ceremonia: ${boda.ceremonia.hora} · ${boda.ceremonia.lugar}`,
+          `🥂 Recepción: ${boda.recepcion.hora} · ${boda.recepcion.lugar}`,
+          `📍 ${boda.ceremonia.direccion}`,
         ].join("\n")}
       />
     </main>

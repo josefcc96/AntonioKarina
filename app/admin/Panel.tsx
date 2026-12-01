@@ -50,6 +50,7 @@ export function Panel({ invitaciones, origen, novios, detalles }: Props) {
   const [buscar, setBuscar] = useState("");
   const [filtro, setFiltro] = useState<Filtro>("todas");
   const [copiado, setCopiado] = useState<string | null>(null);
+  const [mensajeCopiado, setMensajeCopiado] = useState<string | null>(null);
   const [editando, setEditando] = useState<Invitacion | "nueva" | null>(null);
   const [confirmando, setConfirmando] = useState<Invitacion | null>(null);
   const [importando, setImportando] = useState(false);
@@ -60,10 +61,13 @@ export function Panel({ invitaciones, origen, novios, detalles }: Props) {
   const link = (id: string) => `${origen}/i/${id}`;
   const mensaje = (inv: Invitacion) =>
     inv.cupos === 1
-      ? `Hola ${inv.nombre}, con mucho cariño te compartimos la invitación a nuestra boda.\n\n${detalles}\n\nHemos reservado 1 lugar para ti. Ábrela y confirma aquí: ${link(inv.id)}\n\n${novios}`
-      : `Hola ${inv.nombre}, con mucho cariño les compartimos la invitación a nuestra boda.\n\n${detalles}\n\nHemos reservado ${inv.cupos} lugares para ustedes. Ábranla y confirmen aquí: ${link(inv.id)}\n\n${novios}`;
-  const wa = (inv: Invitacion) =>
-    `https://wa.me/${waNumero(inv.telefono)}?text=${encodeURIComponent(mensaje(inv))}`;
+      ? `Hola ${inv.nombre} 💌 Con mucho cariño te compartimos la invitación a nuestra boda.\n\n${detalles}\n\nHemos reservado 1 lugar para ti. Ábrela y confirma aquí: ${link(inv.id)}\n\n${novios}`
+      : `Hola ${inv.nombre} 💌 Con mucho cariño les compartimos la invitación a nuestra boda.\n\n${detalles}\n\nHemos reservado ${inv.cupos} lugares para ustedes. Ábranla y confirmen aquí: ${link(inv.id)}\n\n${novios}`;
+  // Se usa api.whatsapp.com y no el enlace corto wa.me: wa.me cambia los emojis por "�" al redirigir.
+  const wa = (inv: Invitacion) => {
+    const numero = waNumero(inv.telefono);
+    return `https://api.whatsapp.com/send?${numero ? `phone=${numero}&` : ""}text=${encodeURIComponent(mensaje(inv))}`;
+  };
 
   const totales = useMemo(() => {
     const cupos = invitaciones.reduce((n, i) => n + i.cupos, 0);
@@ -91,6 +95,17 @@ export function Panel({ invitaciones, origen, novios, detalles }: Props) {
     }
     setCopiado(inv.id);
     window.setTimeout(() => setCopiado((c) => (c === inv.id ? null : c)), 2500);
+  };
+
+  /** Copia el mensaje completo (con emojis, nombre, cupos y link) para pegarlo en WhatsApp u otro chat. */
+  const copiarMensaje = async (inv: Invitacion) => {
+    try {
+      await navigator.clipboard.writeText(mensaje(inv));
+    } catch {
+      window.prompt("Copia el mensaje:", mensaje(inv));
+    }
+    setMensajeCopiado(inv.id);
+    window.setTimeout(() => setMensajeCopiado((c) => (c === inv.id ? null : c)), 2500);
   };
 
   const quitar = (inv: Invitacion) => {
@@ -234,6 +249,13 @@ export function Panel({ invitaciones, origen, novios, detalles }: Props) {
                     onClick={() => copiar(inv)}
                   >
                     {copiado === inv.id ? "¡Copiado!" : "Copiar link"}
+                  </button>
+                  <button
+                    type="button"
+                    className={`${s.mini} ${mensajeCopiado === inv.id ? s.miniActivo : ""}`}
+                    onClick={() => copiarMensaje(inv)}
+                  >
+                    {mensajeCopiado === inv.id ? "¡Copiado!" : "Copiar mensaje"}
                   </button>
                   <a className={s.mini} href={wa(inv)} target="_blank" rel="noopener noreferrer">
                     WhatsApp

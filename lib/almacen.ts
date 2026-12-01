@@ -162,7 +162,7 @@ export async function permitir(ip: string): Promise<boolean> {
   return n <= 30;
 }
 
-/** Número de WhatsApp para wa.me: solo dígitos; a los celulares colombianos de 10 dígitos se les pone el 57. */
+/** Número de WhatsApp para el enlace de envío: solo dígitos; a los celulares colombianos de 10 dígitos se les pone el 57. */
 export function telefonoWa(tel: string): string {
   const d = tel.replace(/\D/g, "");
   return d.length === 10 && d.startsWith("3") ? `57${d}` : d;

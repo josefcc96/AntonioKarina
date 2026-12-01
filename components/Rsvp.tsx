@@ -59,11 +59,11 @@ export function Rsvp({ id, nombre, cupos, respuesta, fechaLimite, whatsapp }: Pr
   if (estado === "listo" && guardada) {
     const texto = guardada.asiste
       ? uno
-        ? `Hola, soy ${nombre}. ¡Confirmo mi asistencia a la boda!`
-        : `Hola, somos ${nombre}. ¡Confirmamos ${guardada.personas} ${guardada.personas === 1 ? "persona" : "personas"} para la boda!`
+        ? `Hola, soy ${nombre}. ¡Confirmo mi asistencia a la boda! 💍`
+        : `Hola, somos ${nombre}. ¡Confirmamos ${guardada.personas} ${guardada.personas === 1 ? "persona" : "personas"} para la boda! 💍`
       : uno
-        ? `Hola, soy ${nombre}. Lamentablemente no podré asistir a la boda, pero los llevo en el corazón.`
-        : `Hola, somos ${nombre}. Lamentablemente no podremos asistir a la boda, pero los llevamos en el corazón.`;
+        ? `Hola, soy ${nombre}. Lamentablemente no podré asistir a la boda, pero los llevo en el corazón. 💛`
+        : `Hola, somos ${nombre}. Lamentablemente no podremos asistir a la boda, pero los llevamos en el corazón. 💛`;
     return (
       <div className="rsvp__gracias">
         <h2 className="titulo titulo--rsvp">{guardada.asiste ? "¡Gracias!" : "Gracias"}</h2>
@@ -91,7 +91,7 @@ export function Rsvp({ id, nombre, cupos, respuesta, fechaLimite, whatsapp }: Pr
           {whatsapp && (
             <a
               className="boton boton--oliva boton--grande"
-              href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(texto)}`}
+              href={`https://api.whatsapp.com/send?phone=${whatsapp}&text=${encodeURIComponent(texto)}`}
               target="_blank"
               rel="noopener noreferrer"
             >

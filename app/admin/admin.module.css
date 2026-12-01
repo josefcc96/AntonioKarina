@@ -367,7 +367,7 @@
 
 .fila {
   display: grid;
-  grid-template-columns: minmax(150px, 1.3fr) 130px 80px minmax(140px, 1.4fr) 200px 220px;
+  grid-template-columns: minmax(150px, 1.3fr) 130px 80px minmax(140px, 1.2fr) 330px 220px;
   align-items: center;
   gap: 14px;
   padding: 12px 16px;
@@ -636,7 +636,7 @@
   height: 44px;
 }
 
-@media (max-width: 1040px) {
+@media (max-width: 1200px) {
   .filaCabeza {
     display: none;
   }
