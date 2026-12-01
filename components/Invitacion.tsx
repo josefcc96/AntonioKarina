@@ -47,9 +47,10 @@ const ICONOS = { sol: IcoSol, piedra: IcoPiedra, abanico: IcoAbanico };
 
 export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
   const f = fechaBoda();
-  const hayHistoria = Boolean(boda.historia.texto);
+  const hayHistoria = Boolean(boda.historia.texto) || boda.fotos.length > 0;
+  const tituloHistoria = boda.historia.texto ? "Nuestra historia" : "Nosotros";
   const nav: [string, string][] = [
-    ...(hayHistoria ? ([["#historia", "Historia"]] as [string, string][]) : []),
+    ...(hayHistoria ? ([["#historia", tituloHistoria]] as [string, string][]) : []),
     ["#dia", "El día"],
     ["#ubicacion", "Ubicación"],
     ["#vestimenta", "Vestimenta"],
@@ -162,27 +163,24 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
             <Deco img="follaje" className="historia__follaje" />
             <Aparecer className="historia__contenido">
               <div className="historia__texto">
-                <h2 className="titulo">Nuestra historia</h2>
-                <p className="historia__parrafo">{boda.historia.texto}</p>
-                <span className="separador solo-web" />
+                <h2 className="titulo">{tituloHistoria}</h2>
+                <p className="historia__parrafo">{boda.historia.texto ?? "Algunos de nuestros momentos favoritos juntos."}</p>
+                <div className="separador solo-web" />
                 <p className="historia__firma solo-web">
                   {boda.novio} &amp; {boda.novia}
                 </p>
               </div>
               <div className="historia__fotos">
-                {[
-                  [boda.fotos.polaroid1, boda.historia.pie1],
-                  [boda.fotos.polaroid2, boda.historia.pie2],
-                ].map(([src, pie], i) => (
-                  <figure key={i} className={`polaroid polaroid--${i + 1}`}>
-                    {src ? (
-                      <img src={src} alt={pie || `Foto de ${boda.novio} y ${boda.novia}`} loading="lazy" />
-                    ) : (
-                      <span className="polaroid__monograma" aria-hidden="true">
-                        {boda.iniciales.novio}&amp;{boda.iniciales.novia}
-                      </span>
-                    )}
-                    {pie && <figcaption>{pie}</figcaption>}
+                {boda.fotos.slice(0, 3).map((foto, i) => (
+                  <figure key={foto.src} className={`polaroid polaroid--${i + 1}`}>
+                    <img
+                      src={foto.src}
+                      alt={foto.pie || `${boda.novio} y ${boda.novia}`}
+                      loading="lazy"
+                      decoding="async"
+                      style={foto.enfoque ? { objectPosition: foto.enfoque } : undefined}
+                    />
+                    {foto.pie && <figcaption>{foto.pie}</figcaption>}
                   </figure>
                 ))}
               </div>

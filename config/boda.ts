@@ -31,13 +31,11 @@ export const boda = {
   },
 
   /**
-   * Nuestra historia: dos o tres frases. Mientras quede en null, la sección no se muestra.
-   * Las fotos se toman de `fotos` (más abajo).
+   * Nuestra historia: dos o tres frases. Mientras quede en null, la sección se llama "Nosotros"
+   * y muestra solo las fotos (de `fotos`, más abajo).
    */
   historia: {
     texto: null as string | null,
-    pie1: "",
-    pie2: "¡Dijo que sí!",
   },
 
   vestimenta: {
@@ -82,13 +80,15 @@ export const boda = {
   },
 
   /**
-   * Fotos de la pareja. Pon los archivos en /public/fotos y escribe aquí la ruta,
-   * por ejemplo "/fotos/foto1.jpg". Si queda en null se muestra un monograma decorativo.
+   * Fotos de la pareja (tipo polaroid). Van en /public/fotos, optimizadas en .webp.
+   * `pie` es el texto escrito a mano debajo (opcional); `enfoque` mueve el recorte (ej. "25% 50%").
    */
-  fotos: {
-    polaroid1: null as string | null,
-    polaroid2: null as string | null,
-  },
+  fotos: [
+    { src: "/fotos/nosotros-1.webp", pie: "", enfoque: "50% 62%" },
+    { src: "/fotos/nosotros-2.webp", pie: "", enfoque: "50% 55%" },
+    { src: "/fotos/nosotros-3.webp", pie: "", enfoque: "28% 60%" },
+  ] as { src: string; pie: string; enfoque?: string }[],
+
 
   /** Canción de fondo: copia un .mp3 a /public/musica/cancion.mp3 (o cambia la ruta). */
   musica: "/musica/cancion.mp3",

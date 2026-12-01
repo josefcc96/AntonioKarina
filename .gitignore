@@ -7,3 +7,6 @@ out
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+
+# Fotos originales en alta resolución (en la web se usan las versiones optimizadas de public/fotos)
+fotos-originales/
