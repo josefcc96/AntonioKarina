@@ -13,7 +13,7 @@
   --tinta: #3b3a34;
   --tinta-suave: #5d5a51;
   --f-serif-stack: var(--f-serif), "Alegreya", Georgia, serif;
-  --f-guion-stack: var(--f-guion), "Herr Von Muellerhoff", cursive;
+  --f-guion-stack: var(--f-guion), "Corinthia", cursive;
   --f-fecha-stack: var(--f-fecha), "Pinyon Script", cursive;
   --linea: max(1px, 0.16cqw);
 }
@@ -833,6 +833,41 @@ a {
 
 .rsvp__gracias .pildora {
   margin-top: 3cqw;
+}
+
+.rsvp__cambiar {
+  display: block;
+  margin: 2.4cqw auto 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #6d6a61;
+  font-family: var(--f-serif-stack);
+  font-size: max(9px, 1.6cqw);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.rsvp__select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, #6d6a61 50%), linear-gradient(135deg, #6d6a61 50%, transparent 50%);
+  background-position: calc(100% - 2.6cqw) 50%, calc(100% - 1.8cqw) 50%;
+  background-size: 0.8cqw 0.8cqw;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.rsvp__trampa {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.rsvp__enviar:disabled {
+  opacity: 0.7;
+  cursor: wait;
 }
 
 /* ---------- Final: cuenta regresiva ---------- */

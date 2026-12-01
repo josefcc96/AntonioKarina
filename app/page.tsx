@@ -180,7 +180,13 @@ export default function Inicio() {
           </div>
           <div className="papel rsvp__tarjeta">
             <h2 className="guion rsvp__titulo">Rsvp</h2>
-            <Rsvp whatsapp={boda.rsvp.whatsapp} novio={novio} novia={novia} fechaLimite={boda.rsvp.fechaLimite} />
+            <Rsvp
+              whatsapp={boda.rsvp.whatsapp}
+              novio={novio}
+              novia={novia}
+              fechaLimite={boda.rsvp.fechaLimite}
+              maxPersonas={boda.rsvp.maxPersonas}
+            />
           </div>
         </Aparecer>
 

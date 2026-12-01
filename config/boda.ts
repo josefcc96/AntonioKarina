@@ -44,9 +44,12 @@ export const boda = {
   },
 
   rsvp: {
+    /** Máximo de personas que alguien puede confirmar (contándose). */
+    maxPersonas: 5,
     /**
-     * Número de WhatsApp que recibe las confirmaciones, con indicativo y sin "+" ni espacios.
-     * Ejemplo: "573001234567". Si se deja vacío, WhatsApp pedirá elegir el contacto.
+     * Opcional: número de WhatsApp (con indicativo, sin "+" ni espacios, ej. "573001234567").
+     * Si se pone, después de confirmar aparece un botón para avisarles también por WhatsApp.
+     * Las confirmaciones se guardan siempre y se ven en /admin.
      */
     whatsapp: "",
     fechaLimite: "Por favor confirma antes del 15 de diciembre",

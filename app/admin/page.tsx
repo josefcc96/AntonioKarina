@@ -1,0 +1,96 @@
+import type { Metadata } from "next";
+import { boda } from "@/config/boda";
+import { listar, SinAlmacen, type Respuesta } from "@/lib/almacen";
+import { adminConfigurado, esAdmin } from "@/lib/auth";
+import { entrar, salir } from "./acciones";
+import { Panel } from "./Panel";
+import s from "./admin.module.css";
+
+export const metadata: Metadata = {
+  title: "Confirmaciones · Admin",
+  robots: { index: false, follow: false },
+};
+
+export default async function Admin({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const { error } = await searchParams;
+
+  if (!adminConfigurado()) {
+    return (
+      <main className={s.centro}>
+        <div className={s.caja}>
+          <h1 className={s.titulo}>Administrador</h1>
+          <p className={s.texto}>
+            Falta configurar la variable de entorno <code>ADMIN_PASSWORD</code> (mínimo 6 caracteres) en Vercel.
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  if (!(await esAdmin())) {
+    return (
+      <main className={s.centro}>
+        <form action={entrar} className={s.caja}>
+          <h1 className={s.titulo}>Confirmaciones</h1>
+          <p className={s.texto}>
+            Boda de {boda.novio} &amp; {boda.novia}
+          </p>
+          <label className={s.etiqueta} htmlFor="password">
+            Contraseña
+          </label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            className={s.campo}
+            autoComplete="current-password"
+            required
+            autoFocus
+          />
+          {error && <p className={s.error}>Contraseña incorrecta.</p>}
+          <button type="submit" className={s.boton}>
+            Entrar
+          </button>
+        </form>
+      </main>
+    );
+  }
+
+  let respuestas: Respuesta[] = [];
+  let aviso = "";
+  try {
+    respuestas = await listar();
+  } catch (e) {
+    aviso =
+      e instanceof SinAlmacen
+        ? "Falta conectar la base de datos (Upstash Redis) en Vercel. Las confirmaciones no se están guardando."
+        : "No se pudo leer la base de datos.";
+  }
+
+  return (
+    <main className={s.pagina}>
+      <header className={s.cabecera}>
+        <div>
+          <h1 className={s.titulo}>Confirmaciones</h1>
+          <p className={s.texto}>
+            Boda de {boda.novio} &amp; {boda.novia} · {boda.fechaTexto}
+          </p>
+        </div>
+        <div className={s.acciones}>
+          <a className={s.botonSec} href="/api/admin/csv">
+            Descargar Excel (CSV)
+          </a>
+          <form action={salir}>
+            <button type="submit" className={s.botonSec}>
+              Salir
+            </button>
+          </form>
+        </div>
+      </header>
+
+      {aviso && <p className={s.aviso}>{aviso}</p>}
+
+      <Panel respuestas={respuestas} />
+    </main>
+  );
+}

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Alegreya, Herr_Von_Muellerhoff, Pinyon_Script } from "next/font/google";
+import { Alegreya, Corinthia, Pinyon_Script } from "next/font/google";
 import { boda } from "@/config/boda";
 import "./globals.css";
 
@@ -12,7 +12,7 @@ const serif = Alegreya({
 });
 
 /** Caligrafía fina de los títulos y nombres. */
-const guion = Herr_Von_Muellerhoff({
+const guion = Corinthia({
   subsets: ["latin"],
   weight: "400",
   variable: "--f-guion",
