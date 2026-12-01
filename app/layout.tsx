@@ -1,0 +1,49 @@
+import type { Metadata, Viewport } from "next";
+import { Cormorant_Garamond, Pinyon_Script } from "next/font/google";
+import { boda } from "@/config/boda";
+import "./globals.css";
+
+const serif = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--f-serif",
+  display: "swap",
+});
+
+const guion = Pinyon_Script({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--f-guion",
+  display: "swap",
+});
+
+const titulo = `${boda.novio} & ${boda.novia} · Nuestra boda`;
+const descripcion = `Tenemos el honor de invitarte a nuestra boda. ${boda.fechaTexto} · ${boda.lugar}.`;
+
+const urlBase = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(urlBase),
+  title: titulo,
+  description: descripcion,
+  robots: { index: false, follow: false },
+  openGraph: { title: titulo, description: descripcion, type: "website", locale: "es_CO" },
+  twitter: { card: "summary_large_image", title: titulo, description: descripcion },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#55574c",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="es" className={`${serif.variable} ${guion.variable}`}>
+      <body>{children}</body>
+    </html>
+  );
+}
