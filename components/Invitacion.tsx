@@ -25,6 +25,7 @@ import {
 import { DiscoMusica, MusicaProvider } from "./Musica";
 import { Rsvp } from "./Rsvp";
 import { Sobre } from "./Sobre";
+import { BotonTema } from "./Tema";
 import { fechaBoda } from "@/lib/fecha";
 
 /** Lo que la página necesita de una invitación personal (sin datos privados). */
@@ -76,14 +77,18 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
             </a>
           ))}
         </nav>
-        <a href="#rsvp" className="boton boton--oliva">
-          Confirmar asistencia
-        </a>
+        <div className="barra__fin">
+          <BotonTema />
+          <a href="#rsvp" className="boton boton--oliva">
+            Confirmar asistencia
+          </a>
+        </div>
       </header>
 
       <main>
         {/* ---------- Portada ---------- */}
         <section id="inicio" className="portada">
+          <BotonTema className="tema--portada solo-movil" />
           <div className="portada__arte">
             <DiasRestantes fechaISO={boda.fechaISO} className="portada__faltan solo-movil" />
             <div className="portada__sobre solo-web" aria-hidden="true">
@@ -392,7 +397,10 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
       </main>
 
       <footer className="pie">
-        {boda.novio} &amp; {boda.novia} · {f.corta}
+        <p>
+          {boda.novio} &amp; {boda.novia} · {f.corta}
+        </p>
+        <BotonTema conTexto />
       </footer>
 
       <BotonFlotante />

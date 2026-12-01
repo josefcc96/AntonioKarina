@@ -25,36 +25,35 @@
   --a-sombra: rgba(0, 0, 0, 0.08);
 }
 
-@media (prefers-color-scheme: dark) {
-  .pagina,
-  .centro {
-    --a-texto: #ddd8ca;
-    --a-tinta: #ece8dc;
-    --a-suave: #aaa595;
-    --a-tenue: #8e8a7d;
-    --a-papel: #2a2b24;
-    --a-campo: #1f201b;
-    --a-borde-campo: #5c5b51;
-    --a-borde-mini: #55554b;
-    --a-borde-linea: #6f6c62;
-    --a-linea: #3a3b33;
-    --a-oliva: #5d6447;
-    --a-acento: #c3cba8;
-    --a-marfil: #efebdf;
-    --a-rojo: #e08a78;
-    --a-rojo-fondo: #3a2622;
-    --a-si-fondo: #2f3a22;
-    --a-si: #c9dcae;
-    --a-no-fondo: #3b2a26;
-    --a-no: #e6b3a6;
-    --a-pend-fondo: #3b3420;
-    --a-pend: #e8d79c;
-    --a-sombra: rgba(0, 0, 0, 0.4);
-  }
+/* Modo oscuro: <html data-tema="oscuro"> (sigue al dispositivo o al botón de sol/luna). */
+:global(html[data-tema="oscuro"]) .pagina,
+:global(html[data-tema="oscuro"]) .centro {
+  --a-texto: #ddd8ca;
+  --a-tinta: #ece8dc;
+  --a-suave: #aaa595;
+  --a-tenue: #8e8a7d;
+  --a-papel: #2a2b24;
+  --a-campo: #1f201b;
+  --a-borde-campo: #5c5b51;
+  --a-borde-mini: #55554b;
+  --a-borde-linea: #6f6c62;
+  --a-linea: #3a3b33;
+  --a-oliva: #5d6447;
+  --a-acento: #c3cba8;
+  --a-marfil: #efebdf;
+  --a-rojo: #e08a78;
+  --a-rojo-fondo: #3a2622;
+  --a-si-fondo: #2f3a22;
+  --a-si: #c9dcae;
+  --a-no-fondo: #3b2a26;
+  --a-no: #e6b3a6;
+  --a-pend-fondo: #3b3420;
+  --a-pend: #e8d79c;
+  --a-sombra: rgba(0, 0, 0, 0.4);
+}
 
-  .caja {
-    background-blend-mode: multiply;
-  }
+:global(html[data-tema="oscuro"]) .caja {
+  background-blend-mode: multiply;
 }
 
 .pagina {

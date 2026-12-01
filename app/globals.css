@@ -4,7 +4,7 @@
  */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --fondo: #e6e4dc;
   --papel: #f6f4ef;
   --oliva: #4b5039;
@@ -244,6 +244,60 @@ button {
   margin-top: 6px;
   font-size: 18px;
   color: var(--tinta-media);
+}
+
+/* ---------- Botón de modo claro / oscuro ---------- */
+
+.tema {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--borde);
+  border-radius: 50%;
+  background: var(--papel);
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.tema:hover {
+  border-color: var(--tinta-suave);
+}
+
+/* Se muestra la acción disponible: luna en claro, sol en oscuro. */
+.tema__sol,
+.tema__a-claro,
+html[data-tema="oscuro"] .tema__luna,
+html[data-tema="oscuro"] .tema__a-oscuro {
+  display: none;
+}
+
+html[data-tema="oscuro"] .tema__sol,
+html[data-tema="oscuro"] .tema__a-claro {
+  display: inline;
+}
+
+/* En el celular va en la esquina de la portada. */
+.tema--portada {
+  position: absolute;
+  z-index: 4;
+  top: 14px;
+  right: 14px;
+}
+
+/* Versión con texto, al pie de la página. */
+.tema--texto {
+  display: inline-flex;
+  gap: 8px;
+  width: auto;
+  height: 40px;
+  margin-top: 14px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-family: var(--f-serif-stack);
+  font-size: 15px;
 }
 
 /* ---------- Barra superior (solo web) ---------- */
@@ -1574,6 +1628,12 @@ button {
     border-bottom: 1px solid rgba(0, 0, 0, 0.05);
   }
 
+  .barra__fin {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
   .barra__marca {
     font-family: var(--f-fecha-stack);
     font-size: 30px;
@@ -2275,191 +2335,192 @@ button {
 }
 
 /* ==========================================================================
- * Modo oscuro (cuando el teléfono o el navegador están en modo oscuro).
+ * Modo oscuro. Lo activa <html data-tema="oscuro">: por defecto sigue al teléfono o
+ * navegador, y el botón de sol/luna lo cambia (ver components/Tema.tsx).
+ * Las reglas usan :where() para no ganar prioridad sobre las clases normales.
  * Fondo de noche y tarjetas de papel oscuro. El óvalo de encaje, el sobre y
  * las polaroids siguen claros, como objetos de papel sobre una mesa oscura,
  * y por eso conservan la tinta oscura.
  * ========================================================================== */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fondo: #1a1b16;
-    --papel: #2a2b24;
-    --oliva: #5d6447;
-    --oliva-oscuro: #b9c39c;
-    --tinta: #ece8dc;
-    --tinta-media: #d8d3c5;
-    --tinta-suave: #aca797;
-    --borde: #46473d;
-    --salvia: #8c9873;
-    --sombra-papel: 0 2px 6px rgba(0, 0, 0, 0.35), 0 14px 30px rgba(0, 0, 0, 0.45);
-  }
-
-  /* Objetos claros: conservan los colores originales. */
-  .portada__arte,
-  .rsvp__arte,
-  .polaroid,
-  .sobre {
-    --papel: #f6f4ef;
-    --oliva: #4b5039;
-    --tinta: #2f2e29;
-    --tinta-media: #3b3a34;
-    --tinta-suave: #5d5a51;
-    --borde: #d2cec3;
-    --salvia: #a3ad8a;
-    color: var(--tinta);
-  }
-
-  /* La pastilla "Faltan N días" queda sobre el fondo oscuro, no sobre el encaje. */
-  .portada__faltan {
-    --papel: #2a2b24;
-    --tinta: #ece8dc;
-    color: var(--tinta);
-  }
-
-  body {
-    background-image:
-      radial-gradient(ellipse 80% 40% at 15% 6%, rgba(255, 255, 255, 0.05), transparent 70%),
-      radial-gradient(ellipse 60% 35% at 85% 45%, rgba(255, 255, 255, 0.03), transparent 70%),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-
-  a {
-    color: #c3cba8;
-  }
-
-  :focus-visible {
-    outline-color: #c3cba8;
-  }
-
-  /* Papel oscuro: la textura se mezcla con el color para que se note el grano. */
-  .papel,
-  .portada__tarjeta {
-    background-blend-mode: multiply;
-  }
-
-  .portada__ovalo,
-  .rsvp__ovalo {
-    filter: brightness(0.94) drop-shadow(0 1.5cqw 2.5cqw rgba(0, 0, 0, 0.45));
-  }
-
-  .polaroid {
-    background: #ece9e1;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), 0 12px 24px rgba(0, 0, 0, 0.5);
-  }
-
-  .boton--linea {
-    border-color: #77746a;
-  }
-
-  .boton--linea:hover {
-    background: rgba(255, 255, 255, 0.06);
-  }
-
-  .boton--marfil {
-    color: #2f2e29;
-  }
-
-  .pastilla,
-  .evento {
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-  }
-
-  .flotante {
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
-  }
-
-  /* Mapas en versión nocturna. */
-  .momento__mapa {
-    background: #2f3128;
-  }
-
-  .momento__mapa iframe {
-    filter: invert(0.9) hue-rotate(180deg) saturate(0.55) brightness(0.95) contrast(0.9);
-  }
-
-  .momento--oliva {
-    background: #3f4431;
-    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
-  }
-
-  .momento--oliva .momento__mapa {
-    border-bottom-color: rgba(239, 235, 223, 0.15);
-  }
-
-  .itinerario__icono {
-    background: #4d5440;
-  }
-
-  .linea-tiempo__item::before {
-    background: var(--salvia);
-  }
-
-  .reservado {
-    border-color: rgba(214, 139, 152, 0.3);
-    border-left-color: #b4505f;
-    background: #3a2329;
-    color: #f2dde0;
-  }
-
-  .reservado__etq {
-    color: #e3a2ad;
-  }
-
-  .paleta__color,
-  .reservado__color--blanco {
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
-  }
-
-  /* Formulario de confirmación */
-  .opcion {
-    background: #34352d;
-  }
-
-  .cupo,
-  .campo {
-    border-color: #5c5b51;
-    background: #1f201b;
-    color: var(--tinta);
-  }
-
-  .campo::placeholder {
-    color: #8d897c;
-  }
-
-  .campo:focus {
-    border-color: var(--salvia);
-    box-shadow: 0 0 0 3px rgba(140, 152, 115, 0.25);
-  }
-
-  .formulario__error {
-    border-left-color: #c46a58;
-    background: #3a2622;
-  }
-
-  .formulario__enviar {
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
-  }
-
-  .portada__tarjeta > .pastilla {
-    background: #33342c;
-  }
-
-  .intro__hint {
-    color: var(--salvia);
-  }
+html[data-tema="oscuro"] {
+  color-scheme: dark;
+  --fondo: #1a1b16;
+  --papel: #2a2b24;
+  --oliva: #5d6447;
+  --oliva-oscuro: #b9c39c;
+  --tinta: #ece8dc;
+  --tinta-media: #d8d3c5;
+  --tinta-suave: #aca797;
+  --borde: #46473d;
+  --salvia: #8c9873;
+  --sombra-papel: 0 2px 6px rgba(0, 0, 0, 0.35), 0 14px 30px rgba(0, 0, 0, 0.45);
 }
 
-@media (prefers-color-scheme: dark) and (min-width: 960px) {
-  .barra {
+/* Objetos claros: conservan los colores originales. */
+:where(html[data-tema="oscuro"]) .portada__arte,
+:where(html[data-tema="oscuro"]) .rsvp__arte,
+:where(html[data-tema="oscuro"]) .polaroid,
+:where(html[data-tema="oscuro"]) .sobre {
+  --papel: #f6f4ef;
+  --oliva: #4b5039;
+  --tinta: #2f2e29;
+  --tinta-media: #3b3a34;
+  --tinta-suave: #5d5a51;
+  --borde: #d2cec3;
+  --salvia: #a3ad8a;
+  color: var(--tinta);
+}
+
+/* La pastilla "Faltan N días" queda sobre el fondo oscuro, no sobre el encaje. */
+:where(html[data-tema="oscuro"]) .portada__faltan {
+  --papel: #2a2b24;
+  --tinta: #ece8dc;
+  color: var(--tinta);
+}
+
+:where(html[data-tema="oscuro"]) body {
+  background-image:
+    radial-gradient(ellipse 80% 40% at 15% 6%, rgba(255, 255, 255, 0.05), transparent 70%),
+    radial-gradient(ellipse 60% 35% at 85% 45%, rgba(255, 255, 255, 0.03), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+:where(html[data-tema="oscuro"]) a {
+  color: #c3cba8;
+}
+
+:where(html[data-tema="oscuro"]) :focus-visible {
+  outline-color: #c3cba8;
+}
+
+/* Papel oscuro: la textura se mezcla con el color para que se note el grano. */
+:where(html[data-tema="oscuro"]) .papel,
+:where(html[data-tema="oscuro"]) .portada__tarjeta {
+  background-blend-mode: multiply;
+}
+
+:where(html[data-tema="oscuro"]) .portada__ovalo,
+:where(html[data-tema="oscuro"]) .rsvp__ovalo {
+  filter: brightness(0.94) drop-shadow(0 1.5cqw 2.5cqw rgba(0, 0, 0, 0.45));
+}
+
+:where(html[data-tema="oscuro"]) .polaroid {
+  background: #ece9e1;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), 0 12px 24px rgba(0, 0, 0, 0.5);
+}
+
+:where(html[data-tema="oscuro"]) .boton--linea {
+  border-color: #77746a;
+}
+
+:where(html[data-tema="oscuro"]) .boton--linea:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+:where(html[data-tema="oscuro"]) .boton--marfil {
+  color: #2f2e29;
+}
+
+:where(html[data-tema="oscuro"]) .pastilla,
+:where(html[data-tema="oscuro"]) .evento {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+:where(html[data-tema="oscuro"]) .flotante {
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+}
+
+/* Mapas en versión nocturna. */
+:where(html[data-tema="oscuro"]) .momento__mapa {
+  background: #2f3128;
+}
+
+:where(html[data-tema="oscuro"]) .momento__mapa iframe {
+  filter: invert(0.9) hue-rotate(180deg) saturate(0.55) brightness(0.95) contrast(0.9);
+}
+
+:where(html[data-tema="oscuro"]) .momento--oliva {
+  background: #3f4431;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+}
+
+:where(html[data-tema="oscuro"]) .momento--oliva .momento__mapa {
+  border-bottom-color: rgba(239, 235, 223, 0.15);
+}
+
+:where(html[data-tema="oscuro"]) .itinerario__icono {
+  background: #4d5440;
+}
+
+:where(html[data-tema="oscuro"]) .linea-tiempo__item::before {
+  background: var(--salvia);
+}
+
+:where(html[data-tema="oscuro"]) .reservado {
+  border-color: rgba(214, 139, 152, 0.3);
+  border-left-color: #b4505f;
+  background: #3a2329;
+  color: #f2dde0;
+}
+
+:where(html[data-tema="oscuro"]) .reservado__etq {
+  color: #e3a2ad;
+}
+
+:where(html[data-tema="oscuro"]) .paleta__color,
+:where(html[data-tema="oscuro"]) .reservado__color--blanco {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+/* Formulario de confirmación */
+:where(html[data-tema="oscuro"]) .opcion {
+  background: #34352d;
+}
+
+:where(html[data-tema="oscuro"]) .cupo,
+:where(html[data-tema="oscuro"]) .campo {
+  border-color: #5c5b51;
+  background: #1f201b;
+  color: var(--tinta);
+}
+
+:where(html[data-tema="oscuro"]) .campo::placeholder {
+  color: #8d897c;
+}
+
+:where(html[data-tema="oscuro"]) .campo:focus {
+  border-color: var(--salvia);
+  box-shadow: 0 0 0 3px rgba(140, 152, 115, 0.25);
+}
+
+:where(html[data-tema="oscuro"]) .formulario__error {
+  border-left-color: #c46a58;
+  background: #3a2622;
+}
+
+:where(html[data-tema="oscuro"]) .formulario__enviar {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+:where(html[data-tema="oscuro"]) .portada__tarjeta > .pastilla {
+  background: #33342c;
+}
+
+:where(html[data-tema="oscuro"]) .intro__hint {
+  color: var(--salvia);
+}
+
+@media (min-width: 960px) {
+  :where(html[data-tema="oscuro"]) .barra {
     background: rgba(26, 27, 22, 0.86);
     border-bottom-color: rgba(255, 255, 255, 0.06);
   }
 
-  .portada__tarjeta {
+  :where(html[data-tema="oscuro"]) .portada__tarjeta {
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 18px 40px rgba(0, 0, 0, 0.5);
   }
 
-  .portada__sobre {
+  :where(html[data-tema="oscuro"]) .portada__sobre {
     filter: brightness(0.94) drop-shadow(0 2cqw 3cqw rgba(0, 0, 0, 0.5));
   }
 }

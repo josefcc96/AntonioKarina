@@ -6,6 +6,7 @@ import { adminConfigurado, esAdmin } from "@/lib/auth";
 import { fechaBoda } from "@/lib/fecha";
 import { entrar, salir } from "./acciones";
 import { Panel } from "./Panel";
+import { BotonTema } from "@/components/Tema";
 import s from "./admin.module.css";
 
 export const metadata: Metadata = {
@@ -88,6 +89,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           </p>
         </div>
         <div className={s.acciones}>
+          <BotonTema />
           <a className={s.botonSec} href="/api/admin/csv">
             Descargar Excel (CSV)
           </a>

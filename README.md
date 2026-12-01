@@ -18,8 +18,9 @@ Cada familia recibe un **link personal con sus cupos** (ej. `/i/familia-herrera-
 
 La página general (`/`, sin link personal) muestra todo y, en la confirmación, pide abrir el link personal.
 
-La invitación y el panel se adaptan al **modo oscuro** del teléfono o navegador: fondo de noche y tarjetas oscuras;
-el encaje, el sobre y las polaroids siguen claros, como papel sobre una mesa.
+La invitación y el panel tienen **modo oscuro**: por defecto siguen al teléfono o navegador, y el botón de
+sol/luna (arriba a la derecha y al pie) lo cambia; la elección se recuerda en ese dispositivo. En oscuro el fondo
+es de noche y las tarjetas oscuras; el encaje, el sobre y las polaroids siguen claros, como papel sobre una mesa.
 
 ## Editar el contenido
 

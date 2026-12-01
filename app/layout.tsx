@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Alegreya, Corinthia, Pinyon_Script } from "next/font/google";
 import { boda } from "@/config/boda";
+import { SCRIPT_TEMA } from "@/lib/tema";
 import "./globals.css";
 
 /** Serif de los textos en mayúsculas (como en la plantilla de Canva). */
@@ -62,7 +63,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${serif.variable} ${guion.variable} ${fecha.variable}`}>
+    // El script pone data-tema en <html> antes de pintar; por eso se ignora esa diferencia al hidratar.
+    <html lang="es" className={`${serif.variable} ${guion.variable} ${fecha.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+      </head>
       <body>{children}</body>
     </html>
   );
