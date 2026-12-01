@@ -184,6 +184,7 @@ a {
   max-width: 480px;
   margin: 0 auto;
   padding: 0 16px;
+  overflow-x: clip;
 }
 
 .bloque {
@@ -475,9 +476,9 @@ a {
 .portada__disco {
   position: absolute;
   z-index: 3;
-  right: -8%;
-  top: 5%;
-  width: 30%;
+  right: -6%;
+  top: -3%;
+  width: 28%;
 }
 
 .encaje {
@@ -683,15 +684,15 @@ a {
 .vestimenta__ramo {
   position: absolute;
   z-index: 2;
-  top: 0;
-  left: 6%;
-  width: 46%;
+  top: -1.5rem;
+  left: 8%;
+  width: 40%;
 }
 
 .tarjeta {
   position: relative;
   width: 66%;
-  padding: 2.8rem 1rem 2.2rem;
+  padding: 3.6rem 1rem 2.2rem;
   text-align: center;
   background: linear-gradient(170deg, var(--papel), #f1ede3);
   box-shadow: var(--sombra);
@@ -1071,7 +1072,9 @@ a {
   padding: 0.5rem 0.3rem 0.4rem;
   border: 1px solid rgba(245, 241, 232, 0.35);
   border-radius: 3px;
-  background: rgba(20, 22, 15, 0.25);
+  background: rgba(20, 22, 15, 0.5);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
 }
 
 .cuenta__num {
@@ -1122,12 +1125,189 @@ a {
   }
 }
 
-@media (min-width: 768px) {
+/* ---------- Texto del óvalo: escala con el tamaño del marco ---------- */
+
+.encaje {
+  container-type: inline-size;
+}
+
+.encaje__contenido .pequena {
+  font-size: max(9px, 3.6cqw);
+}
+
+.encaje__contenido .nombres {
+  margin-top: 1.6cqw;
+}
+
+.encaje__contenido .nombres .guion {
+  font-size: 15.5cqw;
+}
+
+.encaje__contenido .nombres__y {
+  font-size: 5.4cqw;
+}
+
+.encaje__contenido .fecha {
+  font-size: max(10px, 4.7cqw);
+}
+
+.encaje__contenido .separador {
+  width: 22cqw;
+  margin: 2.8cqw auto;
+}
+
+/* ---------- Teléfonos pequeños ---------- */
+
+@media (max-width: 359px) {
+  body {
+    font-size: 16px;
+  }
   .pagina {
-    padding-top: 2rem;
+    padding: 0 12px;
+  }
+  .final {
+    margin-inline: -12px;
+  }
+  .titulo-seccion {
+    font-size: 2.6rem;
+  }
+  .boleto__contenido {
+    padding: 2.2rem 1.3rem 2rem;
+  }
+  .caps {
+    font-size: 0.76rem;
+    letter-spacing: 0.1em;
+  }
+  .tarjeta {
+    width: 70%;
+  }
+  .vestimenta__fotos {
+    width: 34%;
+  }
+  .cuenta {
+    gap: 0.4rem;
+  }
+  .cuenta__item {
+    min-width: 54px;
+  }
+  .cuenta__num {
+    font-size: 1.6rem;
+  }
+}
+
+/* ---------- Tablet: una columna más amplia ---------- */
+
+@media (min-width: 600px) {
+  .pagina {
+    max-width: 580px;
+    padding-top: 1.5rem;
+  }
+  .sobre {
+    --w: min(80vw, 460px);
   }
   .final {
     margin-inline: 0;
-    border-radius: 2px;
+    border-radius: 3px;
+  }
+}
+
+/* ---------- Escritorio: diseño ancho en dos columnas ---------- */
+
+@media (min-width: 960px) {
+  .pagina {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(48px, 6vw, 96px);
+    align-items: start;
+    max-width: 1180px;
+    padding: 2rem 40px 3rem;
+  }
+
+  .portada,
+  .final {
+    grid-column: 1 / -1;
+  }
+
+  .portada {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    padding-top: 3rem;
+    margin-bottom: 6rem;
+  }
+
+  .portada__oval {
+    grid-column: 1;
+    grid-row: 1;
+    z-index: 1;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 0 0 auto;
+  }
+
+  .portada__sobre {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    max-width: 480px;
+    margin: -6rem 0 0 -4%;
+  }
+
+  .bloque {
+    margin-bottom: 6rem;
+  }
+
+  .bloque--derecha {
+    width: 90%;
+    margin-inline: auto;
+  }
+
+  .regalos,
+  .rsvp {
+    margin-top: 1rem;
+  }
+
+  .final {
+    min-height: 520px;
+    margin-top: 1rem;
+  }
+
+  .final__lirio--1 {
+    width: 17%;
+    left: 4%;
+    top: -18%;
+  }
+
+  .final__lirio--2 {
+    width: 12%;
+    left: 44%;
+    top: -34%;
+  }
+
+  .final__lirio--3 {
+    width: 17%;
+    right: 4%;
+    top: -14%;
+  }
+
+  .final__contenido {
+    padding-bottom: 4rem;
+  }
+
+  .final__titulo {
+    font-size: 5.2rem;
+  }
+
+  .cuenta {
+    gap: 1rem;
+  }
+
+  .cuenta__item {
+    min-width: 92px;
+    padding: 0.8rem 0.5rem 0.6rem;
+  }
+
+  .cuenta__num {
+    font-size: 2.6rem;
   }
 }

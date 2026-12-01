@@ -30,7 +30,14 @@ export const metadata: Metadata = {
   title: titulo,
   description: descripcion,
   robots: { index: false, follow: false },
-  openGraph: { title: titulo, description: descripcion, type: "website", locale: "es_CO" },
+  openGraph: {
+    title: titulo,
+    description: descripcion,
+    url: "/",
+    siteName: `Boda ${boda.novio} & ${boda.novia}`,
+    type: "website",
+    locale: "es_CO",
+  },
   twitter: { card: "summary_large_image", title: titulo, description: descripcion },
 };
 
