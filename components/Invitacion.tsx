@@ -49,7 +49,7 @@ const ICONOS_ITINERARIO = {
 export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
   const f = fechaBoda();
   const hayHistoria = Boolean(boda.historia.texto) || boda.fotos.length > 0;
-  const tituloHistoria = boda.historia.texto ? "Nuestra historia" : "Nosotros";
+  const tituloHistoria = boda.historia.titulo;
   const nav: [string, string][] = [
     ...(hayHistoria ? ([["#historia", tituloHistoria]] as [string, string][]) : []),
     ["#dia", "El día"],
@@ -166,7 +166,11 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
             <Aparecer className="historia__contenido">
               <div className="historia__texto">
                 <h2 className="titulo">{tituloHistoria}</h2>
-                <p className="historia__parrafo">{boda.historia.texto ?? "Algunos de nuestros momentos favoritos juntos."}</p>
+                {(boda.historia.texto ?? "Algunos de nuestros momentos favoritos juntos.").split(/\n\s*\n/).map((parrafo) => (
+                  <p key={parrafo} className="historia__parrafo">
+                    {parrafo}
+                  </p>
+                ))}
                 <div className="separador solo-web" />
                 <p className="historia__firma solo-web">
                   {boda.novio} &amp; {boda.novia}
@@ -263,22 +267,31 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
                 <h2 className="titulo">Código de vestimenta</h2>
                 <p className="vestimenta__tipo">{boda.vestimenta.tipo}</p>
               </header>
+              {/* Dama y caballero: cada uno sobre su columna de la tabla de abajo. */}
+              <div className="vestimenta__figuras" aria-hidden="true">
+                <span className="vestimenta__figura vestimenta__figura--dama">
+                  <Deco img="dama" />
+                </span>
+                <span className="vestimenta__figura vestimenta__figura--caballero">
+                  <Deco img="caballero" />
+                </span>
+              </div>
               <dl className="vestimenta__quien">
-                <div>
-                  <dt className="versal">Caballeros</dt>
-                  <dd>{boda.vestimenta.caballeros}</dd>
-                </div>
                 <div>
                   <dt className="versal">Damas</dt>
                   <dd>{boda.vestimenta.damas}</dd>
                 </div>
+                <div>
+                  <dt className="versal">Caballeros</dt>
+                  <dd>{boda.vestimenta.caballeros}</dd>
+                </div>
               </dl>
-              <p className="versal vestimenta__rotulo">Paleta sugerida</p>
+              <p className="versal vestimenta__rotulo">Paleta sugerida · tonos pasteles</p>
               <ul className="paleta">
                 {boda.vestimenta.paleta.map((p) => (
                   <li key={p.color}>
                     <span className="paleta__color" style={{ background: p.color }} />
-                    {p.nombre}
+                    <span className="paleta__nombre">{p.nombre}</span>
                   </li>
                 ))}
               </ul>
@@ -288,6 +301,7 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
                 <span className="reservado__colores" aria-hidden="true">
                   <span className="reservado__color reservado__color--blanco" />
                   <span className="reservado__color reservado__color--vino" />
+                  <span className="reservado__color reservado__color--oliva" />
                 </span>
                 <span className="reservado__texto">
                   <span className="reservado__etq">Importante</span>
@@ -369,7 +383,7 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
                 />
               ) : (
                 <div className="rsvp__general">
-                  <h2 className="titulo titulo--rsvp">Rsvp</h2>
+                  <h2 className="titulo titulo--confirmar">Confirmar asistencia</h2>
                   <p>
                     Para confirmar tu asistencia abre el <strong>link personal</strong> que te enviamos por WhatsApp. Allí
                     verás los lugares reservados para ti.

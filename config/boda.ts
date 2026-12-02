@@ -44,24 +44,27 @@ export const boda = {
   ] as { hora: string; actividad: string; detalle?: string; icono: "anillos" | "copas" | "brindis" | "cena" | "baile" | "fiesta" | "luna" }[],
 
   /**
-   * Nuestra historia: dos o tres frases. Mientras quede en null, la sección se llama "Nosotros"
-   * y muestra solo las fotos (de `fotos`, más abajo).
+   * Sección "Nosotros": título y texto (una línea en blanco separa los párrafos).
+   * Con `texto: null` se muestra una frase corta junto a las fotos (de `fotos`, más abajo).
    */
   historia: {
-    texto: null as string | null,
+    titulo: "Nosotros",
+    texto: `Hace 11 años dimos inicio a esta linda historia de amor, en la que hemos estado el uno para el otro en cada etapa de nuestras vidas. Jamás pensamos coincidir tanto en nuestros gustos, nuestra forma de ser, de pensar, de visionar el mundo y de amar.
+
+Hoy, nuestra historia de amor está mucho más fortalecida. Nos seguimos eligiendo día a día y este 27 de diciembre de 2026 queremos dar el SÍ más importante, aquel que nos unirá para siempre.` as string | null,
   },
 
   vestimenta: {
     tipo: "Formal",
     caballeros: "Camisa y pantalón",
     damas: "Vestido formal tono pastel",
-    reservado: "Blanco y vinotinto, reservados para la novia",
-    /** Paleta sugerida para los invitados. */
+    reservado: "Blanco, vinotinto y verde oliva, reservados para la novia",
+    /** Paleta sugerida para los invitados: tonos pasteles. */
     paleta: [
-      { color: "#d8b6e4", nombre: "Lila" },
-      { color: "#efe6c4", nombre: "Crema" },
-      { color: "#3f6a2c", nombre: "Oliva" },
-      { color: "#e1ebe6", nombre: "Menta" },
+      { color: "#f6c3d0", nombre: "Rosa" },
+      { color: "#fbe58c", nombre: "Amarillo pollito" },
+      { color: "#bfe8d2", nombre: "Verde menta" },
+      { color: "#b7dcf3", nombre: "Azul cielo" },
     ],
     /** Consejos que aparecen en "Para tener en cuenta". */
     consejos: [

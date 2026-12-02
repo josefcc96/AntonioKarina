@@ -11,6 +11,8 @@ export const IMG = {
   iglesia: { src: "/iglesia.webp", width: 832, height: 1248 },
   anturios: { src: "/anturios.webp", width: 640, height: 746 },
   bella: { src: "/bella.webp", width: 440, height: 676 },
+  dama: { src: "/vestimenta-dama.webp", width: 353, height: 787 },
+  caballero: { src: "/vestimenta-caballero.webp", width: 246, height: 787 },
 };
 
 type Props = {

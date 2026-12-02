@@ -111,7 +111,7 @@ export function Rsvp({ id, nombre, cupos, respuesta, fechaLimite, whatsapp }: Pr
   return (
     <form className="formulario" onSubmit={enviar} noValidate>
       <div className="formulario__cabeza">
-        <h2 className="titulo titulo--rsvp">Rsvp</h2>
+        <h2 className="titulo titulo--confirmar">Confirmar asistencia</h2>
         <p className="formulario__limite">{fechaLimite}</p>
       </div>
 

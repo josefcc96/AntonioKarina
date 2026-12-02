@@ -965,7 +965,60 @@ html[data-tema="oscuro"] .tema__a-claro {
   color: var(--tinta-media);
 }
 
-/* Caballeros | Damas: dos columnas separadas por una línea fina. */
+/* Dama y caballero de pie sobre la línea de la tabla, cada uno en su columna. */
+.vestimenta__figuras {
+  display: grid;
+  --alto-figura: 290px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Se pegan a la tabla: anula la separación entre bloques de la columna. */
+  margin: 2px 0 -18px;
+}
+
+.vestimenta__figura {
+  display: flex;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+
+.vestimenta__figura--dama {
+  transition-delay: 0.25s;
+}
+
+.vestimenta__figura--caballero {
+  transition-delay: 0.55s;
+}
+
+.aparecer.visible .vestimenta__figura {
+  opacity: 1;
+  transform: none;
+}
+
+/* Se mecen muy suave, con los pies quietos. */
+.vestimenta__figura .deco {
+  position: static;
+  width: auto;
+  height: var(--alto-figura);
+  transform-origin: 50% 100%;
+  animation: vestimenta-mecer 5s ease-in-out infinite alternate;
+}
+
+.vestimenta__figura--caballero .deco {
+  animation-duration: 6s;
+  animation-delay: -2s;
+}
+
+@keyframes vestimenta-mecer {
+  from {
+    transform: rotate(-1deg);
+  }
+  to {
+    transform: rotate(1deg);
+  }
+}
+
+/* Damas | Caballeros: dos columnas separadas por una línea fina. */
 .vestimenta__quien {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -977,12 +1030,13 @@ html[data-tema="oscuro"] .tema__a-claro {
 .vestimenta__quien > div {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 3px;
-  padding: 14px 16px 14px 0;
+  padding: 14px 10px;
+  text-align: center;
 }
 
 .vestimenta__quien > div + div {
-  padding-left: 16px;
   border-left: 1px solid var(--borde);
 }
 
@@ -996,16 +1050,24 @@ html[data-tema="oscuro"] .tema__a-claro {
 }
 
 .paleta {
-  display: flex;
-  gap: 20px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .paleta li {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   font-size: 14px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* En celular los nombres de dos palabras van en dos líneas. */
+.paleta__nombre {
+  width: min-content;
 }
 
 .paleta__color {
@@ -1015,7 +1077,7 @@ html[data-tema="oscuro"] .tema__a-claro {
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
 
-/* Aviso resaltado: blanco y vinotinto son de la novia. */
+/* Aviso resaltado: blanco, vinotinto y verde oliva son de la novia. */
 .reservado {
   display: flex;
   align-items: center;
@@ -1051,14 +1113,14 @@ html[data-tema="oscuro"] .tema__a-claro {
 
 .reservado__colores {
   display: flex;
-  gap: 6px;
+  gap: 5px;
   flex: none;
 }
 
 .reservado__color {
   position: relative;
-  width: 36px;
-  height: 36px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   overflow: hidden;
 }
@@ -1088,6 +1150,14 @@ html[data-tema="oscuro"] .tema__a-claro {
 }
 
 .reservado__color--vino::after {
+  background: #fbfaf7;
+}
+
+.reservado__color--oliva {
+  background: #5f6638;
+}
+
+.reservado__color--oliva::after {
   background: #fbfaf7;
 }
 
@@ -1161,6 +1231,13 @@ html[data-tema="oscuro"] .tema__a-claro {
 .titulo--rsvp {
   font-size: 76px;
   line-height: 0.85;
+}
+
+/* "Confirmar asistencia": más largo, va en dos líneas en celular. */
+.titulo--confirmar {
+  font-size: 56px;
+  line-height: 0.92;
+  text-wrap: balance;
 }
 
 .formulario {
@@ -1902,7 +1979,7 @@ html[data-tema="oscuro"] .tema__a-claro {
   .historia__follaje {
     left: -44px;
     right: auto;
-    top: 96px;
+    top: 48px;
     width: 200px;
     transform: none;
   }
@@ -2126,12 +2203,13 @@ html[data-tema="oscuro"] .tema__a-claro {
     font-size: 20px;
   }
 
-  .vestimenta__quien > div {
-    padding: 18px 20px 18px 0;
+  .vestimenta__figuras {
+    --alto-figura: 340px;
+    margin-bottom: -22px;
   }
 
-  .vestimenta__quien > div + div {
-    padding-left: 20px;
+  .vestimenta__quien > div {
+    padding: 18px 14px;
   }
 
   .vestimenta__quien dd {
@@ -2139,7 +2217,11 @@ html[data-tema="oscuro"] .tema__a-claro {
   }
 
   .paleta {
-    gap: 30px;
+    gap: 12px;
+  }
+
+  .paleta__nombre {
+    width: auto;
   }
 
   .paleta__color {
@@ -2277,10 +2359,13 @@ html[data-tema="oscuro"] .tema__a-claro {
     font-size: 84px;
   }
 
+  .titulo--confirmar {
+    font-size: 60px;
+  }
+
   .formulario__cabeza {
-    flex-direction: row;
-    align-items: baseline;
-    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
     text-align: left;
   }
 
