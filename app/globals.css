@@ -1100,10 +1100,9 @@ html[data-tema="oscuro"] .tema__a-claro {
   flex-direction: column;
 }
 
-/* Las muestras ocupan siempre el ancho de tres, para que los textos queden alineados. */
 .reservado__fila {
   display: grid;
-  grid-template-columns: calc(var(--muestra) * 3 + 10px) minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 14px;
 }
@@ -1125,10 +1124,11 @@ html[data-tema="oscuro"] .tema__a-claro {
   font-weight: 500;
 }
 
+/* Muestras en cuadrícula de dos en dos: el texto conserva casi todo el ancho. */
 .reservado__colores {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, var(--muestra));
   gap: 5px;
-  flex: none;
 }
 
 .reservado__color {
