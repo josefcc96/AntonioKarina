@@ -1077,11 +1077,12 @@ html[data-tema="oscuro"] .tema__a-claro {
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
 
-/* Aviso resaltado: blanco, vinotinto y verde oliva son de la novia. */
+/* Aviso resaltado: colores reservados (una fila por persona, con sus muestras tachadas). */
 .reservado {
+  --muestra: 30px;
   display: flex;
-  align-items: center;
-  gap: 14px;
+  flex-direction: column;
+  gap: 8px;
   width: 100%;
   padding: 14px 16px;
   border: 1px solid rgba(107, 31, 42, 0.28);
@@ -1094,10 +1095,23 @@ html[data-tema="oscuro"] .tema__a-claro {
   text-align: left;
 }
 
-.reservado__texto {
+.reservado__lista {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+}
+
+/* Las muestras ocupan siempre el ancho de tres, para que los textos queden alineados. */
+.reservado__fila {
+  display: grid;
+  grid-template-columns: calc(var(--muestra) * 3 + 10px) minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+
+.reservado__fila + .reservado__fila {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(107, 31, 42, 0.16);
 }
 
 .reservado__etq {
@@ -1119,8 +1133,8 @@ html[data-tema="oscuro"] .tema__a-claro {
 
 .reservado__color {
   position: relative;
-  width: 30px;
-  height: 30px;
+  width: var(--muestra);
+  height: var(--muestra);
   border-radius: 50%;
   overflow: hidden;
 }
@@ -1158,6 +1172,14 @@ html[data-tema="oscuro"] .tema__a-claro {
 }
 
 .reservado__color--oliva::after {
+  background: #fbfaf7;
+}
+
+.reservado__color--palo {
+  background: #c98a8b;
+}
+
+.reservado__color--palo::after {
   background: #fbfaf7;
 }
 
@@ -2234,13 +2256,9 @@ html[data-tema="oscuro"] .tema__a-claro {
   }
 
   .reservado {
+    --muestra: 38px;
     padding: 16px 18px;
     font-size: 17px;
-  }
-
-  .reservado__color {
-    width: 42px;
-    height: 42px;
   }
 
   .consejos li {
@@ -2649,6 +2667,10 @@ html[data-tema="oscuro"] {
 
 :where(html[data-tema="oscuro"]) .reservado__etq {
   color: #e3a2ad;
+}
+
+:where(html[data-tema="oscuro"]) .reservado__fila + .reservado__fila {
+  border-top-color: rgba(214, 139, 152, 0.2);
 }
 
 :where(html[data-tema="oscuro"]) .paleta__color,

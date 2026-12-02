@@ -58,10 +58,14 @@ Hoy, nuestra historia de amor está mucho más fortalecida. Nos seguimos eligien
     tipo: "Formal",
     caballeros: "Camisa y pantalón",
     damas: "Vestido formal tono pastel",
-    reservado: "Blanco, vinotinto y verde oliva, reservados para la novia",
+    /** Colores que los invitados no deben usar (cada fila con sus muestras: blanco, vino, oliva, palo). */
+    reservados: [
+      { colores: ["blanco", "vino", "oliva"], texto: "Blanco, vinotinto y verde oliva, reservados para la novia" },
+      { colores: ["palo"], texto: "Palo de rosa, reservado para una dama especial" },
+    ] as { colores: ("blanco" | "vino" | "oliva" | "palo")[]; texto: string }[],
     /** Paleta sugerida para los invitados: tonos pasteles. */
     paleta: [
-      { color: "#f6c3d0", nombre: "Rosa" },
+      { color: "#f6c3d0", nombre: "Rosado" },
       { color: "#fbe58c", nombre: "Amarillo pollito" },
       { color: "#bfe8d2", nombre: "Verde menta" },
       { color: "#b7dcf3", nombre: "Azul cielo" },

@@ -13,7 +13,7 @@ Cada familia recibe un **link personal con sus cupos** (ej. `/i/familia-herrera-
 4. El gran día: acuarela de la iglesia de fondo, tarjetas de ceremonia y recepción con su mapa integrado
    (al tocarlo abre Google Maps) e itinerario con los anturios
 5. Código de vestimenta: ilustración de dama y caballero, paleta de tonos pasteles, colores reservados
-   para la novia y "Para tener en cuenta"
+   (para la novia y palo de rosa para una dama; se editan en `vestimenta.reservados`) y "Para tener en cuenta"
 6. Regalos (lluvia de sobres)
 7. Confirmación: con el link personal, la familia elige cuántos asisten (hasta sus cupos), nombres, restricciones y canción
    (en celular, el botón "Confirmar asistencia" flota durante toda la página y se aparta al llegar al formulario)

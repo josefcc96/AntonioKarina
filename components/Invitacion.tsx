@@ -298,15 +298,19 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
             </div>
             <div className="vestimenta__col">
               <div className="reservado" role="note">
-                <span className="reservado__colores" aria-hidden="true">
-                  <span className="reservado__color reservado__color--blanco" />
-                  <span className="reservado__color reservado__color--vino" />
-                  <span className="reservado__color reservado__color--oliva" />
-                </span>
-                <span className="reservado__texto">
-                  <span className="reservado__etq">Importante</span>
-                  <strong>{boda.vestimenta.reservado}</strong>
-                </span>
+                <span className="reservado__etq">Importante</span>
+                <ul className="reservado__lista">
+                  {boda.vestimenta.reservados.map((r) => (
+                    <li key={r.texto} className="reservado__fila">
+                      <span className="reservado__colores" aria-hidden="true">
+                        {r.colores.map((c) => (
+                          <span key={c} className={`reservado__color reservado__color--${c}`} />
+                        ))}
+                      </span>
+                      <strong>{r.texto}</strong>
+                    </li>
+                  ))}
+                </ul>
               </div>
               <p className="versal vestimenta__rotulo">Para tener en cuenta</p>
               <ul className="consejos">
