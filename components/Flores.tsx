@@ -8,6 +8,9 @@ export const IMG = {
   ovalo: { src: "/ovalo.webp", width: 902, height: 1120 },
   liriosFondo: { src: "/lirios_fondo.webp", width: 675, height: 1200 },
   textura: { src: "/textura.webp", width: 1880, height: 1240 },
+  iglesia: { src: "/iglesia.webp", width: 832, height: 1248 },
+  anturios: { src: "/anturios.webp", width: 640, height: 746 },
+  bella: { src: "/bella.webp", width: 440, height: 676 },
 };
 
 type Props = {

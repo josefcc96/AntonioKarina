@@ -9,8 +9,9 @@ Cada familia recibe un **link personal con sus cupos** (ej. `/i/familia-herrera-
 
 1. Sobre sellado de entrada: "Una invitación especial para Familia X" y los lugares reservados (al abrirlo arranca la música)
 2. Portada con marco de encaje, disco "Dale play", ceremonia/recepción y "Agregar al calendario" (`/calendario.ics`)
-3. Nosotros / Nuestra historia (fotos; el texto se llena en `historia.texto`)
-4. El gran día: tarjetas de ceremonia y recepción con su mapa integrado (al tocarlo abre Google Maps) e itinerario
+3. Nosotros / Nuestra historia (fotos y la ilustración de Bella; el texto se llena en `historia.texto`)
+4. El gran día: acuarela de la iglesia de fondo, tarjetas de ceremonia y recepción con su mapa integrado
+   (al tocarlo abre Google Maps) e itinerario con los anturios
 5. Código de vestimenta, paleta y "Para tener en cuenta"
 6. Regalos (lluvia de sobres)
 7. Confirmación: con el link personal, la familia elige cuántos asisten (hasta sus cupos), nombres, restricciones y canción
@@ -29,8 +30,10 @@ Todo está en [`config/boda.ts`](config/boda.ts): nombres, fecha, lugares, horar
 historia, vestimenta y consejos, regalos, fecha límite, WhatsApp opcional, fotos y música.
 
 - **Fotos:** copia las imágenes a `public/fotos/` y pon la ruta en `fotos` (ej. `"/fotos/foto1.jpg"`).
-- **Imágenes del diseño** (en `public/`): `lirios.webp`, `follaje.webp`, `ovalo.webp`, `textura.webp`
-  y `lirios_fondo.webp` (forro de los sobres y fondo de la cuenta regresiva). Reemplázalas con el mismo nombre para cambiarlas.
+- **Imágenes del diseño** (en `public/`): `lirios.webp`, `follaje.webp`, `ovalo.webp`, `textura.webp`,
+  `lirios_fondo.webp` (forro de los sobres y fondo de la cuenta regresiva), `iglesia.webp` (acuarela de la Inmaculada,
+  fondo de "El gran día"), `anturios.webp` (junto al título del itinerario) y `bella.webp` (junto a las fotos y al pie).
+  Reemplázalas con el mismo nombre para cambiarlas.
 - **Música:** suena al abrir el sobre desde YouTube, sin mostrar el video (`musicaYoutube` en `config/boda.ts`, hoy "Que Suerte Tenerte" de Fonseca). Para usar un `.mp3` propio, pon `musicaYoutube: null` y la ruta en `musica`.
 - **WhatsApp (opcional):** si pones un número en `rsvp.whatsapp` (ej. `"573001234567"`), tras confirmar aparece un botón para avisar también por WhatsApp.
 

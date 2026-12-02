@@ -649,7 +649,7 @@ html[data-tema="oscuro"] .tema__a-claro {
 
 .polaroid {
   position: absolute;
-  width: min(196px, 52%);
+  width: min(196px, 49%);
   padding: 10px 10px 40px;
   background: #f8f7f3;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 12px 24px rgba(0, 0, 0, 0.18);
@@ -691,14 +691,27 @@ html[data-tema="oscuro"] .tema__a-claro {
 
 .polaroid--2 {
   right: 3%;
-  top: 130px;
+  top: 30px;
   transform: rotate(7deg);
 }
 
 .polaroid--3 {
-  left: 16%;
-  top: 300px;
+  left: 6%;
+  top: 250px;
   transform: rotate(-3deg);
+}
+
+/* Bella, con su propio lugar junto a las fotos (abajo a la derecha). */
+.historia__bella {
+  position: absolute;
+  z-index: 1;
+  right: 3%;
+  bottom: -30px;
+  width: clamp(124px, 37%, 150px);
+  height: auto;
+  filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.16));
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 /* ---------- El gran día ---------- */
@@ -709,15 +722,52 @@ html[data-tema="oscuro"] .tema__a-claro {
   margin: 0 auto;
 }
 
+/* Acuarela de la iglesia de fondo, atenuada: el título va sobre el cielo, la iglesia queda
+   a la vista y las tarjetas (más pequeñas) se apoyan en la plaza. */
+.dia__lugares {
+  --ancho-iglesia: min(100vw, 520px);
+  position: relative;
+}
+
+.dia__iglesia {
+  z-index: 0;
+  top: -16px;
+  left: 50%;
+  width: var(--ancho-iglesia);
+  transform: translateX(-50%);
+  opacity: 0.62;
+  -webkit-mask-image: radial-gradient(ellipse 64% 54% at 50% 46%, #000 60%, transparent 100%);
+  mask-image: radial-gradient(ellipse 64% 54% at 50% 46%, #000 60%, transparent 100%);
+}
+
+/* En pantallas más anchas que la acuarela, sus lados se desvanecen del todo. */
+@media (min-width: 500px) {
+  .dia__iglesia {
+    -webkit-mask-image: radial-gradient(ellipse 52% 54% at 50% 46%, #000 56%, transparent 100%);
+    mask-image: radial-gradient(ellipse 52% 54% at 50% 46%, #000 56%, transparent 100%);
+  }
+}
+
+.dia__lugares .seccion__cabeza {
+  position: relative;
+  z-index: 1;
+  /* Deja libre la altura de la iglesia (la imagen mide 1,5 veces su ancho). */
+  margin-bottom: calc(var(--ancho-iglesia) * 0.9 - 136px);
+}
+
 .linea-tiempo {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  align-items: center;
+  gap: 14px;
 }
 
 .linea-tiempo__item {
-  --alto-mapa: 150px;
+  --alto-mapa: 100px;
   position: relative;
+  width: min(84%, 320px);
 }
 
 .momento {
@@ -752,8 +802,8 @@ html[data-tema="oscuro"] .tema__a-claro {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 4px;
-  padding: 18px;
+  gap: 2px;
+  padding: 14px 16px 16px;
 }
 
 .momento--oliva {
@@ -763,22 +813,22 @@ html[data-tema="oscuro"] .tema__a-claro {
 }
 
 .momento__hora {
-  font-size: 26px;
+  font-size: 22px;
   font-weight: 500;
 }
 
 .momento__nombre {
   font-family: var(--f-guion-stack);
-  font-size: 42px;
+  font-size: 36px;
   line-height: 0.9;
 }
 
 .momento__lugar {
-  font-size: 17px;
+  font-size: 16px;
 }
 
 .momento__dir {
-  font-size: 15px;
+  font-size: 14px;
   color: var(--tinta-suave);
 }
 
@@ -797,10 +847,29 @@ html[data-tema="oscuro"] .tema__a-claro {
 /* ---------- Itinerario ---------- */
 
 .itinerario {
-  margin-top: 44px;
+  position: relative;
+  margin-top: 52px;
+}
+
+/* Anturios de fondo, a la altura del brindis y la cena (van dentro del 3.er momento);
+   los tallos se desvanecen. */
+.itinerario__anturios {
+  top: calc(100% + 14px);
+  right: -10px;
+  width: clamp(120px, 38%, 190px);
+  transform: translateY(-50%) scaleX(-1);
+  opacity: 0.92;
+  -webkit-mask-image: linear-gradient(to bottom, #000 74%, transparent 97%);
+  mask-image: linear-gradient(to bottom, #000 74%, transparent 97%);
+}
+
+/* El texto de cada momento queda por encima de los anturios. */
+.itinerario__paso > span {
+  position: relative;
 }
 
 .itinerario__titulo {
+  position: relative;
   margin: 0 0 18px;
   font-family: var(--f-guion-stack);
   font-weight: 400;
@@ -1375,6 +1444,16 @@ html[data-tema="oscuro"] .tema__a-claro {
   color: var(--tinta-suave);
 }
 
+/* Bella despide la invitación. */
+.pie__bella {
+  display: block;
+  width: 62px;
+  height: auto;
+  margin: 0 auto 10px;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
 /* ---------- Intro: sobre sellado ---------- */
 
 .intro {
@@ -1852,12 +1931,12 @@ html[data-tema="oscuro"] .tema__a-claro {
   }
 
   .historia__fotos {
-    height: 640px;
+    height: 660px;
     margin: 0;
   }
 
   .polaroid {
-    width: 280px;
+    width: 264px;
     padding: 14px 14px 52px;
   }
 
@@ -1868,18 +1947,24 @@ html[data-tema="oscuro"] .tema__a-claro {
 
   .polaroid--1 {
     left: 0;
-    top: 10px;
+    top: 40px;
   }
 
   .polaroid--2 {
-    left: 236px;
+    left: 258px;
     right: auto;
-    top: 70px;
+    top: 0;
   }
 
   .polaroid--3 {
-    left: 96px;
-    top: 330px;
+    left: 40px;
+    top: 340px;
+  }
+
+  .historia__bella {
+    right: 0;
+    bottom: -10px;
+    width: 190px;
   }
 
   /* El gran día */
@@ -1887,44 +1972,39 @@ html[data-tema="oscuro"] .tema__a-claro {
     max-width: var(--ancho);
   }
 
-  .dia .seccion__cabeza {
+  .dia__lugares .seccion__cabeza {
     text-align: center;
-    margin-bottom: 30px;
+    margin-bottom: 44px;
+  }
+
+  /* Tarjeta · iglesia · tarjeta: la acuarela queda a la vista en el centro. */
+  .dia__tarjetas {
+    position: relative;
+  }
+
+  .dia__iglesia {
+    top: 50%;
+    left: 50%;
+    width: clamp(380px, 44%, 490px);
+    transform: translate(-59%, -42%);
+    opacity: 0.72;
+    -webkit-mask-image: radial-gradient(ellipse 66% 44% at 50% 44%, #000 62%, transparent 100%);
+    mask-image: radial-gradient(ellipse 66% 44% at 50% 44%, #000 62%, transparent 100%);
   }
 
   .linea-tiempo {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px;
-    padding-top: 52px;
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr) minmax(0, 340px);
+    gap: 0;
   }
 
   .linea-tiempo__item {
-    --alto-mapa: 240px;
+    --alto-mapa: 170px;
+    width: auto;
   }
 
-  /* Puntos unidos por una línea sobre las dos tarjetas. */
-  .linea-tiempo__item::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: -52px;
-    width: 22px;
-    height: 22px;
-    margin-left: -11px;
-    border-radius: 50%;
-    background: var(--oliva);
-    box-shadow: 0 0 0 5px var(--fondo);
-  }
-
-  .linea-tiempo__item:first-child::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: -42px;
-    width: calc(100% + 28px);
-    height: 2px;
-    background: var(--salvia);
+  .linea-tiempo__item:last-child {
+    grid-column: 3;
   }
 
   .momento {
@@ -1932,24 +2012,24 @@ html[data-tema="oscuro"] .tema__a-claro {
   }
 
   .momento__cuerpo {
-    gap: 8px;
-    padding: 30px 32px 32px;
+    gap: 5px;
+    padding: 22px 24px 24px;
   }
 
   .momento__hora {
-    font-size: 34px;
+    font-size: 28px;
   }
 
   .momento__nombre {
-    font-size: 58px;
+    font-size: 46px;
   }
 
   .momento__lugar {
-    font-size: 19px;
+    font-size: 18px;
   }
 
   .momento__dir {
-    font-size: 16px;
+    font-size: 15px;
   }
 
   .momento__botones {
@@ -1965,7 +2045,16 @@ html[data-tema="oscuro"] .tema__a-claro {
 
   /* Itinerario: línea horizontal con los 7 momentos */
   .itinerario {
-    margin-top: 80px;
+    margin-top: 120px;
+  }
+
+  /* En web los momentos van en fila: los anturios quedan entre el brindis y la cena. */
+  .itinerario__anturios {
+    top: -12px;
+    right: auto;
+    left: calc(100% + 12px);
+    width: 110px;
+    transform: translateX(-50%);
   }
 
   .itinerario__titulo {
@@ -2303,8 +2392,11 @@ html[data-tema="oscuro"] .tema__a-claro {
     left: 200px;
   }
   .polaroid--3 {
-    left: 90px;
+    left: 10px;
     top: 300px;
+  }
+  .historia__bella {
+    width: 160px;
   }
 }
 
@@ -2458,8 +2550,9 @@ html[data-tema="oscuro"] {
   background: #4d5440;
 }
 
-:where(html[data-tema="oscuro"]) .linea-tiempo__item::before {
-  background: var(--salvia);
+:where(html[data-tema="oscuro"]) .dia__iglesia {
+  opacity: 0.5;
+  filter: saturate(0.85) brightness(0.9);
 }
 
 :where(html[data-tema="oscuro"]) .reservado {

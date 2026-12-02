@@ -4,7 +4,7 @@ import type { Respuesta } from "@/lib/almacen";
 import { Aparecer } from "./Aparecer";
 import { BotonFlotante } from "./BotonFlotante";
 import { CuentaRegresiva, DiasRestantes } from "./CuentaRegresiva";
-import { Deco } from "./Flores";
+import { Deco, IMG } from "./Flores";
 import {
   IcoAbanico,
   IcoAnillos,
@@ -185,6 +185,7 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
                     {foto.pie && <figcaption>{foto.pie}</figcaption>}
                   </figure>
                 ))}
+                <img src={IMG.bella.src} width={IMG.bella.width} height={IMG.bella.height} alt="Bella" className="historia__bella" loading="lazy" decoding="async" draggable={false} />
               </div>
             </Aparecer>
           </section>
@@ -193,43 +194,51 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
         {/* ---------- El gran día ---------- */}
         <section id="dia" className="seccion dia">
           <Aparecer>
-            <header className="seccion__cabeza">
-              <h2 className="titulo">El gran día</h2>
-              <p className="seccion__sub">{f.larga}</p>
-            </header>
-            <ol className="linea-tiempo">
-              {[
-                { ...boda.ceremonia, nombre: "Ceremonia", oscura: false },
-                { ...boda.recepcion, nombre: "Recepción", oscura: true },
-              ].map((e) => (
-                <li key={e.nombre} className="linea-tiempo__item">
-                  <article className={`momento ${e.oscura ? "momento--oliva" : "papel"}`}>
-                    <a href={e.mapa} target="_blank" rel="noopener noreferrer" className="momento__mapa" aria-label={`Abrir ${e.lugar} en Google Maps`}>
-                      <iframe src={mapaEmbed(e.coords)} title={`Mapa: ${e.lugar}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" tabIndex={-1} />
-                    </a>
-                    <div className="momento__cuerpo">
-                      <span className="momento__hora">{e.hora}</span>
-                      <span className="momento__nombre">{e.nombre}</span>
-                      <span className="momento__lugar">{e.lugar}</span>
-                      <span className="momento__dir">{e.direccion}</span>
-                      <div className="momento__botones">
-                        <a href={e.mapa} target="_blank" rel="noopener noreferrer" className={`boton ${e.oscura ? "boton--marfil" : "boton--oliva"}`}>
-                          <IcoPin />
-                          Cómo llegar
+            <div className="dia__lugares">
+              <header className="seccion__cabeza">
+                <h2 className="titulo">El gran día</h2>
+                <p className="seccion__sub">{f.larga}</p>
+              </header>
+              <div className="dia__tarjetas">
+                {/* Acuarela de la iglesia, atenuada, de fondo de la ceremonia y la recepción. */}
+                <Deco img="iglesia" className="dia__iglesia" />
+                <ol className="linea-tiempo">
+                  {[
+                    { ...boda.ceremonia, nombre: "Ceremonia", oscura: false },
+                    { ...boda.recepcion, nombre: "Recepción", oscura: true },
+                  ].map((e) => (
+                    <li key={e.nombre} className="linea-tiempo__item">
+                      <article className={`momento ${e.oscura ? "momento--oliva" : "papel"}`}>
+                        <a href={e.mapa} target="_blank" rel="noopener noreferrer" className="momento__mapa" aria-label={`Abrir ${e.lugar} en Google Maps`}>
+                          <iframe src={mapaEmbed(e.coords)} title={`Mapa: ${e.lugar}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" tabIndex={-1} />
                         </a>
-                      </div>
-                    </div>
-                  </article>
-                </li>
-              ))}
-            </ol>
+                        <div className="momento__cuerpo">
+                          <span className="momento__hora">{e.hora}</span>
+                          <span className="momento__nombre">{e.nombre}</span>
+                          <span className="momento__lugar">{e.lugar}</span>
+                          <span className="momento__dir">{e.direccion}</span>
+                          <div className="momento__botones">
+                            <a href={e.mapa} target="_blank" rel="noopener noreferrer" className={`boton ${e.oscura ? "boton--marfil" : "boton--oliva"}`}>
+                              <IcoPin />
+                              Cómo llegar
+                            </a>
+                          </div>
+                        </div>
+                      </article>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
             <div className="itinerario">
               <h3 className="itinerario__titulo">Itinerario</h3>
               <ol className="itinerario__lista">
-                {boda.itinerario.map((paso) => {
+                {boda.itinerario.map((paso, i) => {
                   const Ico = ICONOS_ITINERARIO[paso.icono];
                   return (
                     <li key={paso.hora} className="itinerario__paso">
+                      {/* Anturios de fondo, entre el 3.º y el 4.º momento (brindis y cena). */}
+                      {i === 2 && <Deco img="anturios" className="itinerario__anturios" />}
                       <span className="itinerario__icono">
                         <Ico />
                       </span>
@@ -391,6 +400,7 @@ export function Invitacion({ inv }: { inv: InvitacionPublica | null }) {
       </main>
 
       <footer className="pie">
+        <img src={IMG.bella.src} width={IMG.bella.width} height={IMG.bella.height} alt="Bella" className="pie__bella" loading="lazy" decoding="async" draggable={false} />
         <p>
           {boda.novio} &amp; {boda.novia} · {f.corta}
         </p>
